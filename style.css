@@ -1,0 +1,5548 @@
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600&family=Jost&family=Bodoni+Moda&family=DM+Sans&family=Inter&display=swap');
+
+/* ========================================
+   MIN PLANERING 2.0
+   DESIGN – MOBILE FIRST
+   ======================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap');
+
+
+/* 1. FÄRGPALETT OCH TEXTSTORLEKAR */
+
+:root {
+    color-scheme: light;
+
+    --background: #efede9;
+    --white: #ffffff;
+    --brown: #79675f;
+    --dark: #403632;
+    --muted: #968b85;
+    --border: #dcd6d1;
+    --taupe: #d8cec7;
+    --light: #f5f3f1;
+    --danger: #b66b6b;
+
+    --title-size: 27px;
+    --heading-size: 21px;
+    --section-size: 16px;
+    --task-size: 13px;
+    --category-size: 9px;
+    --week-task-size: 11px;
+    --calendar-task-size: 9px;
+
+    --radius: 12px;
+}
+
+
+/* 2. GRUNDINSTÄLLNINGAR */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    background: var(--background);
+    color: var(--dark);
+
+    font-family: -apple-system,
+        BlinkMacSystemFont,
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+
+    font-size: 13px;
+
+    width: 100%;
+    max-width: 500px;
+    min-height: 100dvh;
+
+    margin: 0 auto;
+
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+
+    -webkit-tap-highlight-color: transparent;
+
+    overflow-wrap: break-word;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+h1 {
+    font-size: var(--title-size);
+    font-weight: 650;
+    letter-spacing: -0.8px;
+}
+
+h2 {
+    font-size: var(--heading-size);
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    margin-bottom: 16px;
+}
+
+h3 {
+    font-size: var(--section-size);
+    font-weight: 600;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+a {
+    color: var(--brown);
+    overflow-wrap: anywhere;
+}
+
+svg {
+    flex-shrink: 0;
+}
+
+
+/* 3. KNAPPAR OCH INMATNINGSFÄLT */
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+
+    background: var(--brown);
+    color: white;
+
+    font-size: 13px;
+    padding: 12px;
+
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--brown);
+    outline-offset: 3px;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    min-width: 0;
+
+    background: var(--light);
+    color: var(--dark);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    padding: 13px;
+
+    font-size: 16px;
+    outline: none;
+
+    color-scheme: light;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--brown);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+    accent-color: var(--brown);
+}
+
+.icon-button {
+    background: transparent;
+    color: var(--brown);
+
+    width: 38px;
+    height: 44px;
+
+    padding: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+.icon-button svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.7;
+}
+
+.primary-button {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+}
+
+.secondary-button {
+    width: 100%;
+    min-height: 44px;
+
+    background: transparent;
+    color: var(--brown);
+
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.danger-button {
+    background: var(--danger);
+    color: white;
+}
+
+.outline-button {
+    background: transparent;
+    color: var(--brown);
+    border: 1px solid var(--border);
+}
+
+
+/* 4. SIDHUVUD */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 5px;
+    margin-bottom: 14px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex: 1;
+}
+
+.header-title h1 {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#pageBackButton {
+    width: 25px;
+    margin-left: -5px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+}
+
+.add-button {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    margin-left: 4px;
+
+    position: relative;
+}
+
+.add-button::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+}
+
+.add-button svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.8;
+}
+
+
+/* 5. FLIKAR */
+
+.view-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+}
+
+.view-tab {
+    flex: 1;
+    min-height: 44px;
+
+    background: transparent;
+    color: var(--muted);
+
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+.view-tab.active {
+    color: var(--dark);
+    border-bottom-color: var(--brown);
+    font-weight: 600;
+}
+
+
+/* 6. NEDRE NAVIGERING */
+
+.bottom-navigation {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 100%;
+    max-width: 500px;
+
+    display: flex;
+
+    background: var(--white);
+    border-top: 1px solid var(--border);
+
+    padding: 7px 8px;
+    padding-bottom: calc(7px + env(safe-area-inset-bottom));
+
+    z-index: 100;
+}
+
+.bottom-tab {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+    min-height: 48px;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 11px;
+    padding: 4px;
+}
+
+.bottom-tab svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.6;
+}
+
+.bottom-tab.active {
+    color: var(--brown);
+    font-weight: 600;
+}
+
+
+/* 7. PROGRESS BAR */
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+
+    color: var(--brown);
+    font-size: 11px;
+
+    margin-bottom: 6px;
+}
+
+.progress-track {
+    height: 4px;
+
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+
+    margin-bottom: 18px;
+}
+
+.progress-fill,
+#progressFill,
+.week-progress-fill,
+.month-progress-fill {
+    height: 100%;
+    background: var(--brown);
+    border-radius: 10px;
+
+    transition: width 0.25s ease;
+}
+
+#progressFill {
+    width: 0%;
+}
+
+
+/* 8. DAGENS UPPGIFTER */
+
+.task-list,
+.all-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin: 12px 0;
+}
+
+.task-card,
+.task-list > li,
+.all-task-list > li {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    min-height: 48px;
+
+    padding: 9px 12px;
+
+    background: var(--white);
+    border-radius: var(--radius);
+
+    min-width: 0;
+}
+
+.task-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 2px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.task-text,
+.task-name {
+    font-size: var(--task-size);
+    line-height: 1.4;
+
+    color: var(--dark);
+    overflow-wrap: anywhere;
+}
+
+.task-category,
+.task-meta,
+.list-task-details,
+.task-date-label,
+.subcategory-label {
+    color: var(--muted);
+
+    font-size: var(--category-size);
+    line-height: 1.3;
+}
+
+.task-name-button {
+    display: block;
+
+    background: transparent;
+    color: inherit;
+
+    text-align: left;
+    padding: 0;
+
+    font-size: inherit;
+    line-height: inherit;
+
+    min-width: 0;
+    width: 100%;
+}
+
+.task-check,
+.week-check {
+    position: relative;
+
+    width: 19px;
+    height: 19px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    color: white;
+
+    border: 1.5px solid #b4a9a2;
+    border-radius: 50%;
+
+    padding: 0;
+    flex-shrink: 0;
+
+    font-size: 11px;
+}
+
+.task-check::after,
+.week-check::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+}
+
+.completed .task-check,
+.completed .week-check,
+.task-check.checked,
+.week-check.checked {
+    background: var(--brown);
+    border-color: var(--brown);
+}
+
+.task-check svg,
+.week-check svg {
+    width: 12px;
+    height: 12px;
+}
+
+.completed .task-text,
+.completed .task-name,
+.completed .week-task-text {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.category-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.task-category .category-dot,
+.week-task .category-dot {
+    display: none;
+}
+
+
+/* 9. KOMMENTARER OCH SYMBOLER */
+
+.task-note-button,
+.comment-button,
+.task-symbol {
+    background: transparent;
+    color: var(--muted);
+
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+.task-note-button svg,
+.comment-button svg,
+.task-symbol svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 1.6;
+}
+
+.task-note,
+.task-comment {
+    background: var(--light);
+    color: var(--brown);
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rollover-marker {
+    color: var(--brown);
+    font-size: 0.9em;
+    font-weight: 600;
+    margin-left: 3px;
+}
+
+.completed .rollover-marker {
+    display: none;
+}
+
+
+/* 10. SNABBKNAPPAR */
+
+#quickAddButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
+    margin-top: 10px;
+}
+
+#quickAddButtons button,
+.quick-add-button {
+    background: transparent;
+    color: var(--brown);
+
+    border: 1px dashed #b4a9a2;
+    border-radius: 10px;
+
+    font-size: 12px;
+    min-height: 40px;
+}
+
+.show-completed-button,
+#showCompletedButton {
+    display: block;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 11px;
+
+    margin: 10px auto;
+    min-height: 44px;
+}
+
+
+/* 11. FÖDELSEDAGAR */
+
+.birthday-card,
+.next-birthday-card {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    background: var(--taupe);
+    color: var(--dark);
+
+    border-radius: var(--radius);
+    padding: 13px;
+
+    margin-bottom: 12px;
+}
+
+.birthday-icon {
+    font-size: 21px;
+    color: var(--brown);
+}
+
+.birthday-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.birthday-details,
+.birthday-countdown {
+    font-size: 10px;
+    color: var(--brown);
+    margin-top: 3px;
+}
+
+.birthday-group {
+    margin-bottom: 16px;
+}
+
+
+/* 12. PERIODNAVIGERING */
+
+.week-navigation,
+.month-navigation,
+.period-navigation,
+.tracker-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.week-navigation button,
+.month-navigation button,
+.period-navigation button,
+.tracker-navigation button {
+    background: transparent;
+    color: var(--brown);
+
+    width: 40px;
+    min-height: 44px;
+    padding: 5px;
+}
+
+.week-title,
+.month-title,
+.period-title,
+.tracker-title {
+    font-size: var(--heading-size);
+    font-weight: 600;
+}
+
+.week-dates,
+.period-dates {
+    color: var(--brown);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+
+/* 13. VECKOVYN */
+
+.week-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.week-card {
+    background: var(--white);
+    border-radius: 10px;
+
+    padding: 10px;
+    min-height: 85px;
+    min-width: 0;
+}
+
+.week-card.current-day {
+    background: var(--taupe);
+}
+
+.week-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.week-card-title {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.week-card-date {
+    display: none;
+}
+
+.week-add,
+.month-add,
+.group-add {
+    background: transparent;
+    color: var(--brown);
+
+    padding: 0 3px;
+    min-width: 25px;
+    min-height: 24px;
+
+    font-size: 21px;
+    line-height: 1;
+
+    flex-shrink: 0;
+}
+
+.week-add svg,
+.month-add svg,
+.group-add svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.7;
+}
+
+.week-task-list {
+    border-top: 1px solid var(--border);
+    padding-top: 4px;
+}
+
+.week-task {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: var(--week-task-size);
+    line-height: 1.3;
+
+    min-height: 28px;
+    padding: 4px 0;
+}
+
+.week-task-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.week-check {
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+}
+
+.week-check svg {
+    width: 10px;
+    height: 10px;
+}
+
+.week-birthday {
+    background: var(--taupe);
+    border-radius: 6px;
+    padding: 6px;
+    margin-bottom: 4px;
+}
+
+.week-progress {
+    margin-bottom: 12px;
+}
+
+
+/* 14. MÅNADSKALENDERN */
+
+.month-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    gap: 3px;
+    margin-bottom: 6px;
+
+    text-align: center;
+    font-size: 10px;
+    color: var(--brown);
+}
+
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+
+    gap: 3px;
+    margin-bottom: 15px;
+}
+
+.month-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+
+    background: var(--white);
+    color: var(--dark);
+
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    min-width: 0;
+    min-height: 78px;
+
+    padding: 4px 3px;
+    text-align: left;
+
+    overflow: hidden;
+}
+
+.month-cell.outside-month {
+    background: #e7e3df;
+    color: #b4a9a2;
+    opacity: 1;
+}
+
+.month-cell.current-day {
+    background: var(--taupe);
+}
+
+.month-cell.selected-day {
+    border-color: var(--brown);
+}
+
+.month-day-number {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.month-mini-task {
+    display: flex;
+    align-items: center;
+
+    gap: 2px;
+    min-width: 0;
+    margin-bottom: 3px;
+}
+
+.month-category-line {
+    width: 2px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.month-mini-text {
+    font-size: var(--calendar-task-size);
+    line-height: 1.3;
+
+    color: var(--dark);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.month-mini-task.completed .month-mini-text {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.month-more {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+
+/* 15. KORT OCH GRUPPER */
+
+.month-detail-card,
+.group-card,
+.room-card,
+.content-card,
+.tracker-card,
+.routine-card {
+    background: var(--white);
+    border-radius: var(--radius);
+
+    padding: 12px;
+    margin-bottom: 10px;
+
+    min-width: 0;
+}
+
+.month-detail-header,
+.group-header,
+.room-header,
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.month-detail-title,
+.group-title,
+.room-title,
+.card-title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.month-detail-list,
+.group-task-list {
+    border-top: 1px solid var(--border);
+    padding-top: 4px;
+}
+
+.month-detail-list .week-task,
+.group-task-list .week-task {
+    font-size: var(--task-size);
+    min-height: 36px;
+    gap: 9px;
+}
+
+.month-detail-list .week-check,
+.group-task-list .week-check {
+    width: 18px;
+    height: 18px;
+}
+
+.group-card .task-card {
+    padding: 7px 0;
+    border-radius: 0;
+}
+
+.undated-card {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+}
+
+.undated-card .week-task {
+    font-size: var(--task-size);
+}
+
+.month-empty,
+.empty-state,
+.list-empty {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 12px 4px;
+}
+
+.empty-state,
+.list-empty {
+    text-align: center;
+    padding: 28px 12px;
+}
+
+
+/* 16. LISTOR – STARTSIDA */
+
+.section-label {
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+
+    margin: 20px 2px 10px;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.category-card,
+.list-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 86px;
+    padding: 13px;
+
+    background: var(--white);
+    color: var(--dark);
+
+    border-radius: var(--radius);
+    text-align: left;
+}
+
+.category-icon,
+.list-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 9px;
+    background: var(--light);
+    color: var(--brown);
+}
+
+.category-icon svg,
+.list-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.7;
+}
+
+.category-name,
+.list-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.category-description,
+.list-description {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.new-list-card {
+    min-height: 86px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    background: transparent;
+    color: var(--brown);
+
+    border: 1px dashed #b4a9a2;
+    border-radius: var(--radius);
+
+    font-size: 12px;
+}
+
+.new-list-card svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.6;
+}
+
+
+/* 17. KALENDERLISTOR */
+
+.calendar-lists {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.calendar-list-card,
+.calendar-list-row,
+.all-tasks-button {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    width: 100%;
+    min-height: 49px;
+
+    padding: 11px 13px;
+
+    background: var(--white);
+    color: var(--dark);
+
+    border-radius: 10px;
+    text-align: left;
+}
+
+.calendar-list-card > span,
+.calendar-list-row > span,
+.all-tasks-button > span {
+    flex: 1;
+}
+
+.calendar-list-card svg,
+.calendar-list-row svg,
+.all-tasks-button svg {
+    width: 18px;
+    height: 18px;
+    color: var(--brown);
+    stroke-width: 1.7;
+}
+
+.all-tasks-button {
+    margin-top: 18px;
+}
+
+
+/* 18. FILTER OCH UNDERKATEGORIER */
+
+.list-filters,
+.filter-row,
+.filter-chips,
+.subcategory-filters,
+.tracker-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.list-filter,
+.filter-chip,
+.subcategory-chip {
+    background: var(--white);
+    color: var(--brown);
+
+    border-radius: 20px;
+    padding: 8px 11px;
+
+    font-size: 11px;
+    min-height: 32px;
+}
+
+.list-filter.active,
+.filter-chip.active,
+.subcategory-chip.active {
+    background: var(--brown);
+    color: white;
+}
+
+.grouping-control {
+    display: flex;
+    background: var(--taupe);
+
+    padding: 3px;
+    border-radius: 9px;
+
+    margin-bottom: 14px;
+}
+
+.grouping-control button {
+    flex: 1;
+
+    background: transparent;
+    color: var(--brown);
+
+    padding: 8px;
+    font-size: 11px;
+}
+
+.grouping-control button.active {
+    background: var(--white);
+    color: var(--dark);
+}
+
+
+/* 19. HABIT TRACKER – GRUND */
+
+.habit-tracker-card {
+    background: var(--white);
+    border-radius: var(--radius);
+
+    padding: 10px;
+    margin-bottom: 12px;
+
+    min-width: 0;
+}
+
+.habit-scroll,
+.tracker-scroll {
+    width: 100%;
+    overflow-x: auto;
+
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.habit-table {
+    border-collapse: separate;
+    border-spacing: 3px 6px;
+
+    width: 100%;
+    table-layout: auto;
+}
+
+.habit-table th {
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.habit-table td,
+.habit-table th {
+    text-align: center;
+    padding: 0;
+}
+
+.habit-table .habit-name-cell {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+
+    background: var(--white);
+    text-align: left;
+
+    min-width: 100px;
+    max-width: 120px;
+
+    padding-right: 7px;
+}
+
+.habit-name {
+    font-size: 12px;
+    color: var(--dark);
+    line-height: 1.3;
+}
+
+.habit-goal {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+
+/* 20. VANOR – VECKA */
+
+.habit-week-row {
+    display: grid;
+    grid-template-columns: minmax(85px, 1fr) repeat(7, minmax(0, 1fr));
+
+    align-items: center;
+    gap: 4px;
+
+    margin-bottom: 9px;
+}
+
+.habit-day-label {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.habit-square,
+.habit-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 20px;
+    max-width: 30px;
+
+    aspect-ratio: 1;
+
+    background: var(--light);
+    color: white;
+
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    padding: 0;
+    font-size: 12px;
+}
+
+.habit-square.done,
+.habit-cell.done,
+.habit-square.checked,
+.habit-cell.checked {
+    background: var(--brown);
+    color: white;
+}
+
+.habit-square.today,
+.habit-cell.today {
+    border-color: var(--brown);
+}
+
+.habit-square svg,
+.habit-cell svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2;
+}
+
+.habit-square.future,
+.habit-cell.future {
+    opacity: 0.55;
+}
+
+
+/* 21. VANOR – MÅNAD OCH ÅR */
+
+.habit-month-table {
+    width: max-content;
+    min-width: 100%;
+}
+
+.habit-month-table .habit-square,
+.habit-month-table .habit-cell {
+    width: 15px;
+    height: 18px;
+    min-width: 15px;
+
+    aspect-ratio: auto;
+    border-radius: 3px;
+}
+
+.habit-month-table .habit-square svg,
+.habit-month-table .habit-cell svg {
+    display: none;
+}
+
+.habit-month-table th {
+    font-size: 8px;
+}
+
+.year-heatmap {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-columns: 11px;
+
+    gap: 3px;
+    width: max-content;
+}
+
+.heatmap-cell {
+    width: 11px;
+    height: 11px;
+
+    padding: 0;
+    background: var(--light);
+
+    border-radius: 2px;
+}
+
+.heatmap-cell.done {
+    background: var(--brown);
+}
+
+.heatmap-cell.today {
+    outline: 1px solid var(--brown);
+}
+
+.heatmap-cell.outside {
+    visibility: hidden;
+}
+
+
+/* 22. VANOR – MÅL OCH FRAMSTEG */
+
+.habit-progress-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 12px;
+
+    margin-bottom: 8px;
+}
+
+.habit-progress-row {
+    margin-bottom: 12px;
+}
+
+.habit-progress-row:last-child {
+    margin-bottom: 0;
+}
+
+.habit-progress-label {
+    display: flex;
+    justify-content: space-between;
+
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.habit-progress-value {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.habit-progress-row .progress-track {
+    height: 5px;
+    margin-bottom: 0;
+}
+
+
+/* 23. RUTINER – ÅRSÖVERSIKT */
+
+.routine-card {
+    padding: 10px;
+}
+
+.routine-month-header,
+.routine-row {
+    display: grid;
+    grid-template-columns: minmax(82px, 0.85fr) minmax(0, 1.6fr);
+
+    align-items: center;
+    gap: 7px;
+}
+
+.routine-month-header {
+    margin: 10px 0 4px;
+}
+
+.routine-month-labels {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+
+    text-align: center;
+    color: var(--muted);
+    font-size: 8px;
+}
+
+.routine-row {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--light);
+}
+
+.routine-row:last-child {
+    border-bottom: none;
+}
+
+.routine-name {
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.routine-frequency {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.routine-periods {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    gap: 2px;
+    align-items: center;
+}
+
+.routine-periods.quarterly {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.routine-periods.half-yearly {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.routine-periods.yearly {
+    grid-template-columns: 1fr;
+}
+
+.routine-square,
+.routine-period {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    width: 100%;
+    height: 24px;
+
+    padding: 0;
+
+    background: var(--light);
+    color: var(--brown);
+
+    border: 1px solid transparent;
+    border-radius: 4px;
+
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.routine-square.done,
+.routine-period.done,
+.routine-square.checked,
+.routine-period.checked {
+    background: var(--brown);
+    color: white;
+}
+
+.routine-square.overdue,
+.routine-period.overdue {
+    background: var(--white);
+    border-color: var(--brown);
+}
+
+.routine-square.current,
+.routine-period.current {
+    background: var(--taupe);
+}
+
+.routine-square.done.current,
+.routine-period.done.current {
+    background: var(--brown);
+    color: white;
+}
+
+.routine-square svg,
+.routine-period svg {
+    width: 10px;
+    height: 10px;
+    stroke-width: 2;
+}
+
+
+/* 24. RUTINER – FÖRKLARING */
+
+.routine-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    font-size: 9px;
+    color: var(--muted);
+
+    margin: 14px 0;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-square {
+    width: 12px;
+    height: 12px;
+
+    border-radius: 3px;
+    background: var(--light);
+}
+
+.legend-square.done {
+    background: var(--brown);
+}
+
+.legend-square.overdue {
+    background: var(--white);
+    border: 1px solid var(--brown);
+}
+
+
+/* 25. GEMENSAMT POPUPFÖNSTER */
+
+#popupOverlay {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(64, 54, 50, 0.35);
+
+    padding: 14px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+
+    z-index: 1000;
+}
+
+#taskPopup {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 380px;
+
+    max-height: 85vh;
+    max-height: 85dvh;
+
+    background: var(--white);
+    color: var(--dark);
+
+    border-radius: 20px;
+    padding: 16px 20px 20px;
+
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+
+    overflow: hidden;
+    color-scheme: light;
+}
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-shrink: 0;
+    margin-bottom: 10px;
+}
+
+.popup-header span,
+#popupContext {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    flex: 1;
+}
+
+#popupBack,
+#popupClose {
+    width: 32px;
+    height: 38px;
+}
+
+#popupBack[hidden] {
+    display: inline-flex !important;
+    visibility: hidden;
+}
+
+#popupContent {
+    min-height: 0;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+#popupFooter {
+    flex-shrink: 0;
+}
+
+#popupFooter:empty {
+    display: none;
+}
+
+.popup-title,
+#popupTitle {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+
+    margin: 0 0 16px;
+}
+
+.popup-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+
+    margin-bottom: 14px;
+}
+
+.popup-hint {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+
+    margin: 12px 0 8px;
+}
+
+.popup-progress {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 16px;
+}
+
+.popup-progress span {
+    flex: 1;
+    height: 3px;
+    border-radius: 10px;
+    background: var(--border);
+}
+
+.popup-progress span.active {
+    background: var(--brown);
+}
+
+.center-text {
+    text-align: center;
+}
+
+
+/* 26. EN FRÅGA I TAGET */
+
+.popup-options,
+.choice-list,
+.question-options {
+    background: var(--light);
+    border-radius: 12px;
+
+    padding: 0 12px;
+    overflow: hidden;
+}
+
+.choice-option,
+.popup-option,
+.question-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+    width: 100%;
+
+    min-height: 47px;
+
+    background: transparent;
+    color: var(--dark);
+
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+
+    padding: 12px 0;
+
+    text-align: left;
+    font-size: 13px;
+}
+
+.choice-option:last-child,
+.popup-option:last-child,
+.question-option:last-child {
+    border-bottom: none;
+}
+
+.choice-option svg,
+.popup-option svg,
+.question-option svg {
+    width: 15px;
+    height: 15px;
+
+    color: var(--muted);
+    stroke-width: 1.6;
+}
+
+.choice-option.selected,
+.popup-option.selected,
+.question-option.selected {
+    color: var(--brown);
+    font-weight: 600;
+}
+
+.period-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 44px;
+
+    background: var(--light);
+    color: var(--dark);
+
+    font-size: 13px;
+    text-align: left;
+
+    margin-bottom: 6px;
+    padding: 12px;
+}
+
+.period-option span {
+    color: var(--muted);
+}
+
+
+/* 27. KATEGORIVAL I POPUP */
+
+.category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.category-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    background: var(--light);
+    color: var(--dark);
+
+    border-radius: 20px;
+
+    padding: 10px 12px;
+    font-size: 12px;
+
+    min-height: 38px;
+}
+
+.category-option.selected {
+    background: var(--taupe);
+}
+
+.selected-category-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 11px;
+    color: var(--brown);
+
+    margin: 12px 0 6px;
+}
+
+.no-category-button {
+    width: 100%;
+    min-height: 44px;
+
+    background: transparent;
+    color: var(--brown);
+
+    border: 1px solid var(--border);
+    font-size: 12px;
+
+    margin-top: 12px;
+}
+
+
+/* 28. DATUMVÄLJARE */
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 12px;
+}
+
+.calendar-header button {
+    background: transparent;
+    color: var(--brown);
+
+    min-width: 36px;
+    min-height: 36px;
+
+    padding: 5px;
+}
+
+.calendar-header strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.calendar-weekday {
+    color: var(--muted);
+    text-align: center;
+    font-size: 10px;
+    padding-bottom: 6px;
+}
+
+.calendar-day {
+    background: var(--light);
+    color: var(--dark);
+
+    padding: 0;
+    aspect-ratio: 1;
+
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+.calendar-day.today {
+    background: var(--taupe);
+    font-weight: 600;
+}
+
+.calendar-day.selected {
+    background: var(--brown);
+    color: white;
+}
+
+
+/* 29. KLOCKSLAG – RULLHJUL */
+
+.time-picker {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 210px;
+    max-width: 230px;
+
+    margin: 10px auto;
+}
+
+.time-highlight {
+    position: absolute;
+
+    top: 84px;
+    height: 42px;
+    width: 100%;
+
+    background: #e8e2de;
+    border-radius: 10px;
+
+    pointer-events: none;
+}
+
+.time-colon {
+    font-size: 27px;
+    z-index: 1;
+}
+
+.time-wheel {
+    position: relative;
+
+    width: 85px;
+    height: 210px;
+
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+
+    overscroll-behavior: contain;
+
+    -webkit-mask-image: linear-gradient(
+        transparent,
+        black 35%,
+        black 65%,
+        transparent
+    );
+
+    mask-image: linear-gradient(
+        transparent,
+        black 35%,
+        black 65%,
+        transparent
+    );
+}
+
+.time-wheel::-webkit-scrollbar {
+    display: none;
+}
+
+.wheel-number {
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    scroll-snap-align: center;
+
+    font-size: 27px;
+    color: var(--muted);
+
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.wheel-number.selected {
+    color: var(--dark);
+    font-weight: 600;
+}
+
+.wheel-spacer {
+    height: 84px;
+}
+
+
+/* 30. MASSREDIGERING OCH AVBOCKNING */
+
+.bulk-list,
+.selection-list {
+    background: var(--light);
+    border-radius: 12px;
+
+    padding: 0 10px;
+}
+
+.bulk-row,
+.selection-row {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+    min-height: 46px;
+
+    padding: 8px 2px;
+
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.bulk-row:last-child,
+.selection-row:last-child {
+    border-bottom: none;
+}
+
+.bulk-row input,
+.selection-row input {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.bulk-row.selected,
+.selection-row.selected {
+    color: var(--brown);
+}
+
+.bulk-toolbar,
+.selection-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 11px;
+    color: var(--muted);
+
+    margin-bottom: 10px;
+}
+
+.bulk-toolbar button,
+.selection-toolbar button {
+    background: transparent;
+    color: var(--brown);
+
+    font-size: 11px;
+    padding: 8px 0;
+}
+
+.bulk-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.bulk-actions button {
+    min-height: 44px;
+    font-size: 11px;
+    padding: 8px 4px;
+}
+
+
+/* 31. SKAPA OCH REDIGERA LISTOR */
+
+.color-options,
+.color-palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin: 10px 0 16px;
+}
+
+.color-option,
+.color-swatch {
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+    border-radius: 50%;
+
+    border: 2px solid var(--white);
+}
+
+.color-option.selected,
+.color-swatch.selected {
+    outline: 2px solid var(--brown);
+    outline-offset: 2px;
+}
+
+.icon-options,
+.icon-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.icon-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--light);
+    color: var(--brown);
+
+    aspect-ratio: 1;
+    padding: 8px;
+}
+
+.icon-option.selected {
+    background: var(--taupe);
+}
+
+.icon-option svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.6;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    min-height: 48px;
+    padding: 10px 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-row:last-child {
+    border-bottom: none;
+}
+
+.settings-label {
+    font-size: 13px;
+    color: var(--dark);
+}
+
+.settings-description {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+
+/* 32. AV- OCH PÅKNAPPAR */
+
+.toggle-switch {
+    position: relative;
+
+    width: 42px;
+    height: 24px;
+
+    background: var(--border);
+    border-radius: 20px;
+
+    padding: 0;
+    flex-shrink: 0;
+
+    transition: background 0.2s ease;
+}
+
+.toggle-switch::before {
+    content: "";
+
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background: var(--white);
+
+    transition: transform 0.2s ease;
+}
+
+.toggle-switch.active,
+.toggle-switch[aria-checked="true"] {
+    background: var(--brown);
+}
+
+.toggle-switch.active::before,
+.toggle-switch[aria-checked="true"]::before {
+    transform: translateX(18px);
+}
+
+
+/* 33. DRAG AND DROP */
+
+[data-drag-task-id],
+[data-drag-list-id] {
+    touch-action: pan-y;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    cursor: grab;
+}
+
+[data-drag-task-id]:active,
+[data-drag-list-id]:active {
+    cursor: grabbing;
+}
+
+body.dragging-task,
+body.dragging-list {
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+}
+
+.drag-ghost {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+
+    background: var(--taupe);
+    color: var(--dark);
+
+    padding: 12px 14px;
+    border-radius: 10px;
+
+    max-width: 250px;
+    font-size: 12px;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.drag-source {
+    opacity: 0.35;
+}
+
+.drop-highlight {
+    outline: 2px solid var(--brown);
+    outline-offset: -2px;
+}
+
+.drop-before {
+    box-shadow: 0 -3px 0 var(--brown);
+}
+
+.drop-after {
+    box-shadow: 0 3px 0 var(--brown);
+}
+
+
+/* 34. MEDDELANDEN OCH ÅNGRA */
+
+#toastContainer {
+    position: fixed;
+
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: calc(100% - 24px);
+    max-width: 440px;
+
+    z-index: 1500;
+}
+
+.toast,
+.undo-toast {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    background: var(--dark);
+    color: white;
+
+    padding: 10px 13px;
+    border-radius: 10px;
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+}
+
+.toast button,
+.undo-toast button {
+    background: transparent;
+    color: white;
+
+    font-size: 12px;
+    text-decoration: underline;
+
+    padding: 8px;
+    flex-shrink: 0;
+}
+
+
+/* 35. ÖVRIGA HJÄLPKLASSER */
+
+.muted-text {
+    color: var(--muted);
+}
+
+.small-text {
+    font-size: 11px;
+}
+
+.tiny-text {
+    font-size: 9px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin: 16px 0 8px;
+}
+
+.section-heading h3 {
+    margin: 0;
+}
+
+.backup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 20px;
+}
+
+
+/* 36. EXTRA SMALA TELEFONER */
+
+@media screen and (max-width: 360px) {
+
+    :root {
+        --title-size: 24px;
+        --heading-size: 20px;
+        --calendar-task-size: 8px;
+    }
+
+    body {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .header-actions .icon-button {
+        width: 32px;
+    }
+
+    .add-button {
+        width: 30px;
+        height: 30px;
+    }
+
+    .week-card {
+        padding: 8px;
+    }
+
+    .week-card-title {
+        font-size: 11px;
+    }
+
+    .month-cell {
+        min-height: 70px;
+        padding: 3px 2px;
+    }
+
+    .routine-row,
+    .routine-month-header {
+        grid-template-columns: minmax(75px, 0.8fr) minmax(0, 1.7fr);
+        gap: 5px;
+    }
+
+    .routine-square,
+    .routine-period {
+        height: 22px;
+    }
+
+    #taskPopup {
+        padding: 14px 16px 18px;
+    }
+}
+
+
+/* 37. IPAD OCH STÖRRE SKÄRMAR */
+
+@media screen and (min-width: 700px) {
+
+    body {
+        max-width: 700px;
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .bottom-navigation {
+        max-width: 700px;
+    }
+
+    .week-grid {
+        gap: 10px;
+    }
+
+    .week-card {
+        min-height: 100px;
+        padding: 12px;
+    }
+
+    .week-card-title {
+        font-size: 13px;
+    }
+
+    .week-task {
+        font-size: 12px;
+    }
+
+    .month-cell {
+        min-height: 100px;
+        padding: 6px;
+    }
+
+    .month-mini-text {
+        font-size: 10px;
+    }
+
+    .category-card,
+    .list-card,
+    .new-list-card {
+        min-height: 100px;
+    }
+
+    .routine-square,
+    .routine-period {
+        height: 28px;
+    }
+
+    .habit-month-table .habit-square,
+    .habit-month-table .habit-cell {
+        width: 17px;
+        min-width: 17px;
+        height: 20px;
+    }
+
+    #taskPopup {
+        max-width: 400px;
+        padding: 20px 24px 24px;
+    }
+}
+
+
+/* 38. MINSKAD ANIMATION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* 39. KOMPAKT RUTINÖVERSIKT */
+
+.routine-row {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+}
+
+.routine-name-area {
+    min-width: 0;
+}
+
+.routine-name {
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.routine-frequency {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.routine-periods {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+}
+
+.routine-periods > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.routine-card {
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+#routineNavigation {
+    margin: 8px 0;
+}
+
+#routineFilters,
+#routineGrouping {
+    margin: 6px 0;
+}
+
+#routineFilters button,
+#routineGrouping button {
+    font-size: 11px;
+    padding: 5px 9px;
+}
+
+
+/* 40. STATUSFÄRGER FÖR RUTINER */
+
+.routine-square.done {
+    background: #79675f !important;
+    border: 1px solid #79675f !important;
+    color: #ffffff !important;
+    opacity: 1;
+}
+
+.routine-square.current {
+    background: #d8cec7 !important;
+    border: 1px solid #d8cec7 !important;
+    color: #403632 !important;
+    opacity: 1;
+}
+
+.routine-square.overdue {
+    background: #ffffff !important;
+    border: 1px solid #79675f !important;
+    color: #79675f !important;
+    opacity: 1;
+}
+
+.routine-square.upcoming {
+    background: #efede9 !important;
+    border: 1px solid #efede9 !important;
+    color: #968b85 !important;
+    opacity: 1;
+}
+
+.routine-square.inactive {
+    background: #faf9f8 !important;
+    border: 1px solid #ece8e5 !important;
+    opacity: 0.6;
+}
+
+
+/* Färgförklaring */
+
+.routine-status-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 10px 0 14px;
+}
+
+.routine-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    color: var(--muted);
+}
+
+.routine-legend-item .routine-square {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    min-height: 10px;
+    padding: 0;
+    border-radius: 2px;
+    aspect-ratio: 1;
+}
+/* ========================================
+   41. SOFT LUXURY – EDITORIAL DESIGN
+   ======================================== */
+
+
+:root {
+    --background: #f0ede8;
+    --white: #fcfbf8;
+    --brown: #827066;
+    --dark: #3e3630;
+    --muted: #968b85;
+    --border: #ded4cb;
+    --taupe: #ded4cb;
+    --light: #f5f2ee;
+
+    --radius: 6px;
+
+    --serif: "Cormorant Garamond",
+        Georgia, serif;
+}
+
+body {
+    font-weight: 400;
+}
+
+
+/* 42. ELEGANT TYPOGRAFI */
+
+h1 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+}
+
+h2 {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+}
+
+h3 {
+    font-weight: 500;
+}
+
+.section-label {
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.week-title,
+.month-title,
+.period-title,
+.tracker-title {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.icon-button svg,
+.add-button svg,
+.week-add svg,
+.month-add svg,
+.group-add svg {
+    stroke-width: 1.4;
+}
+
+
+/* 43. KNAPPAR OCH FLIKAR */
+
+button {
+    border-radius: 6px;
+}
+
+input,
+textarea,
+select {
+    border-radius: 6px;
+}
+
+.view-tabs {
+    margin-bottom: 20px;
+}
+
+.view-tab {
+    border-bottom-width: 1px;
+    font-size: 12px;
+}
+
+.view-tab.active {
+    font-weight: 500;
+}
+
+.add-button {
+    border-radius: 50%;
+}
+
+.primary-button {
+    font-weight: 400;
+    letter-spacing: 0.3px;
+}
+
+
+/* 44. FYRKANTIGA KRYSSRUTOR */
+
+.task-check {
+    width: 13px;
+    height: 13px;
+
+    border-radius: 0;
+    border: 1px solid #a99a90;
+
+    flex-shrink: 0;
+}
+
+.week-check,
+.month-detail-list .week-check,
+.group-task-list .week-check {
+    width: 11px;
+    height: 11px;
+
+    border-radius: 0;
+    border: 1px solid #a99a90;
+}
+
+.task-check svg {
+    width: 10px;
+    height: 10px;
+}
+
+.week-check svg {
+    width: 8px;
+    height: 8px;
+}
+
+.task-check::after,
+.week-check::after {
+    inset: -10px;
+}
+
+.completed .task-check,
+.completed .week-check,
+.task-check.checked,
+.week-check.checked {
+    background: var(--brown);
+    border-color: var(--brown);
+}
+
+
+/* 45. ENKLARE KATEGORIKORT */
+
+.category-card,
+.list-card {
+    min-height: 78px;
+    padding: 14px;
+
+    gap: 9px;
+
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.category-icon,
+.list-icon {
+    width: 25px;
+    height: 25px;
+
+    background: transparent !important;
+    border-radius: 0;
+
+    justify-content: flex-start;
+}
+
+.category-icon svg,
+.list-icon svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.4;
+}
+
+.category-name,
+.list-name {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.new-list-card {
+    min-height: 78px;
+    border-radius: 6px;
+}
+
+.calendar-list-card,
+.calendar-list-row,
+.all-tasks-button {
+    border-radius: 6px;
+}
+
+
+/* 46. MINIMALISTISKA GRUPPER */
+
+.group-card,
+.room-card,
+.content-card,
+.tracker-card,
+.routine-card,
+.month-detail-card {
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.group-title,
+.room-title,
+.card-title,
+.month-detail-title {
+    font-size: 11px;
+    font-weight: 500;
+
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+}
+
+.group-header,
+.room-header,
+.month-detail-header {
+    margin-bottom: 8px;
+}
+
+.group-card .task-card {
+    min-height: 38px;
+    padding: 8px 0;
+}
+
+.group-card .task-card:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+}
+
+
+/* 47. VECKA OCH MÅNAD */
+
+.week-card {
+    border-radius: 6px;
+    padding: 12px 10px;
+    min-height: 95px;
+}
+
+.week-card-title {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.week-card-header {
+    margin-bottom: 8px;
+}
+
+.week-task-list {
+    border-top: 1px solid var(--border);
+    padding-top: 5px;
+}
+
+.week-task {
+    min-height: 26px;
+}
+
+.week-card.current-day {
+    background: var(--taupe);
+}
+
+.month-cell {
+    border-radius: 3px;
+}
+
+.month-day-number {
+    font-weight: 400;
+}
+
+.month-weekdays {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
+/* 48. ELEGANTA VANETRACKERS */
+
+.habit-tracker-card,
+.habit-progress-card {
+    border-radius: 6px;
+    padding: 14px;
+}
+
+.habit-square,
+.habit-cell {
+    background: transparent;
+    border: 1px solid #b9aaa0;
+    border-radius: 0;
+}
+
+.habit-square.done,
+.habit-cell.done,
+.habit-square.checked,
+.habit-cell.checked {
+    background: var(--brown);
+    border-color: var(--brown);
+}
+
+.habit-square.future,
+.habit-cell.future {
+    border-color: var(--border);
+    background: var(--light);
+    opacity: 0.6;
+}
+
+.habit-square.today,
+.habit-cell.today {
+    border-color: var(--brown);
+}
+
+.habit-month-table .habit-square,
+.habit-month-table .habit-cell {
+    border-radius: 1px;
+}
+
+.habit-table {
+    border-spacing: 4px 8px;
+}
+
+.habit-table th {
+    letter-spacing: 0.5px;
+    font-weight: 400;
+}
+
+.habit-name {
+    font-weight: 400;
+}
+
+.habit-progress-row .progress-track {
+    height: 3px;
+}
+
+.heatmap-cell {
+    border-radius: 1px;
+}
+
+
+/* 49. ELEGANTA RUTINTRACKERS */
+
+.routine-card {
+    border-radius: 6px;
+    padding: 14px;
+}
+
+.routine-month-header,
+.routine-row {
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 8px;
+}
+
+.routine-row {
+    border-bottom-color: var(--border);
+}
+
+.routine-square,
+.routine-period {
+    border-radius: 2px;
+}
+
+.routine-square.done {
+    background: var(--brown) !important;
+    border-color: var(--brown) !important;
+    color: var(--white) !important;
+}
+
+.routine-square.current {
+    background: var(--taupe) !important;
+    border-color: var(--taupe) !important;
+    color: var(--dark) !important;
+}
+
+.routine-square.overdue {
+    background: var(--white) !important;
+    border-color: var(--brown) !important;
+    color: var(--brown) !important;
+}
+
+.routine-square.upcoming {
+    background: var(--light) !important;
+    border-color: var(--border) !important;
+    color: var(--muted) !important;
+}
+
+.routine-square.inactive {
+    background: var(--white) !important;
+    border-color: var(--light) !important;
+    opacity: 0.5;
+}
+
+
+/* 50. AVSKALADE POPUPFÖNSTER */
+
+#popupOverlay {
+    background: rgba(62, 54, 48, 0.22);
+
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+#taskPopup {
+    border-radius: 12px;
+
+    background: var(--white);
+
+    box-shadow: 0 8px 35px
+        rgba(62, 54, 48, 0.08);
+}
+
+.popup-title,
+#popupTitle {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+}
+
+#popupContext {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.popup-options,
+.choice-list,
+.question-options,
+.bulk-list,
+.selection-list {
+    background: transparent;
+    border-radius: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.popup-option,
+.choice-option,
+.question-option {
+    min-height: 46px;
+    border-bottom-color: var(--border);
+}
+
+.category-option {
+    border-radius: 5px;
+    background: var(--light);
+}
+
+.category-option.selected {
+    background: var(--taupe);
+}
+
+
+/* 51. FROSTAD BOTTENMENY */
+
+.bottom-navigation {
+    background: rgba(252, 251, 248, 0.82);
+
+    -webkit-backdrop-filter:
+        blur(18px) saturate(120%);
+
+    backdrop-filter:
+        blur(18px) saturate(120%);
+
+    border-top: 1px solid
+        rgba(130, 112, 102, 0.15);
+
+    padding-top: 8px;
+}
+
+.bottom-tab {
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.bottom-tab svg {
+    width: 42px;
+    height: 28px;
+
+    padding: 4px 11px;
+    border-radius: 20px;
+
+    stroke-width: 1.5;
+}
+
+.bottom-tab.active {
+    color: var(--brown);
+    font-weight: 500;
+}
+
+.bottom-tab.active svg {
+    background: var(--taupe);
+}
+
+
+/* 52. DISKRETA FILTER */
+
+.filter-chip,
+.list-filter,
+.subcategory-chip {
+    border-radius: 5px;
+    font-weight: 400;
+}
+
+.grouping-control {
+    border-radius: 6px;
+}
+
+.grouping-control button {
+    border-radius: 4px;
+}
+
+
+/* 53. MJUKA ANIMATIONER */
+
+button {
+    transition:
+        background-color 0.18s ease,
+        color 0.18s ease,
+        border-color 0.18s ease;
+}
+
+.task-check,
+.week-check,
+.habit-square,
+.routine-square {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+#popupOverlay:not([hidden]) {
+    animation: overlayFadeIn 0.2s ease;
+}
+
+#popupOverlay:not([hidden]) #taskPopup {
+    animation: popupFadeIn 0.22s ease;
+}
+
+@keyframes overlayFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes popupFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* 54. RESPONSIV TYPOGRAFI */
+
+@media screen and (max-width: 360px) {
+    h1 {
+        font-size: 26px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+}
+
+/* 55. EDITORIAL – DAGSVYN */
+
+.day-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin: 22px 0 18px;
+}
+
+.day-date-area {
+    flex: 1;
+    min-width: 0;
+}
+
+#currentWeekday {
+    display: block;
+
+    color: var(--brown);
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+
+    margin-bottom: 5px;
+}
+
+#currentDate {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 500;
+
+    margin: 0;
+}
+
+
+/* 56. FRAMSTEGSRING */
+
+.day-progress-ring {
+    --progress: 0%;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    background: conic-gradient(
+        var(--brown) var(--progress),
+        var(--border) 0
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.day-progress-ring span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+    background: var(--background);
+
+    font-size: 10px;
+    color: var(--brown);
+}
+
+
+/* 57. GEMENSAMT PLANERINGSKORT */
+
+.day-paper {
+    background: var(--white);
+    border-radius: 6px;
+
+    padding: 18px 14px 10px;
+}
+
+.day-paper-title {
+    text-align: center;
+    text-transform: uppercase;
+
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+
+    color: var(--brown);
+    margin: 0 0 14px;
+}
+
+#taskList {
+    gap: 0;
+    margin: 0;
+}
+
+#taskList .task-card {
+    position: relative;
+
+    background: transparent;
+    border-radius: 0;
+
+    min-height: 40px;
+    padding: 10px 0;
+
+    gap: 12px;
+    align-items: center;
+}
+
+#taskList .task-card:not(:last-child)::before {
+    content: "";
+
+    position: absolute;
+    bottom: 0;
+    left: 25px;
+    right: 0;
+
+    height: 1px;
+    background: var(--border);
+}
+
+
+/* 58. PARALLELLA UPPGIFTER */
+
+#taskList .task-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    justify-content: space-between;
+    gap: 10px;
+}
+
+#taskList .task-name-button {
+    flex: 1;
+    min-width: 0;
+
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+#taskList .task-category {
+    flex-shrink: 0;
+    max-width: 38%;
+
+    font-size: 9px;
+    letter-spacing: 0.6px;
+
+    text-align: right;
+    text-transform: uppercase;
+}
+
+#taskList .task-check {
+    align-self: center;
+    width: 13px;
+    height: 13px;
+}
+
+
+/* 59. ALLT AVKLARAT */
+
+#dayEmptyState {
+    text-align: center;
+    padding: 22px 8px;
+    color: var(--brown);
+}
+
+#dayEmptyState svg {
+    width: 23px;
+    height: 23px;
+
+    stroke-width: 1.3;
+    margin-bottom: 8px;
+}
+
+#dayEmptyState p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 21px;
+    margin: 0;
+}
+
+/* 60. EDITORIAL – VECKOVYN */
+
+.week-grid {
+    gap: 8px;
+}
+
+.week-card {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 10px;
+    min-height: 100px;
+}
+
+.week-card.current-day {
+    background: var(--taupe);
+}
+
+.week-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 5px;
+    margin-bottom: 6px;
+}
+
+.week-card-title {
+    font-size: 11px;
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+}
+
+.week-card-date {
+    display: inline-block;
+
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--muted);
+
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.week-add {
+    min-width: 20px;
+    padding: 0 2px;
+
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.week-task-list {
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+}
+
+.week-task {
+    align-items: center;
+    gap: 7px;
+
+    font-size: 11px;
+    min-height: 28px;
+}
+
+.week-task-text {
+    line-height: 1.4;
+}
+
+.week-card .week-check {
+    width: 11px;
+    height: 11px;
+    border-radius: 0;
+}
+
+
+/* 61. PERIODRUBRIK OCH FRAMSTEG */
+
+#weekView .period-navigation,
+#monthView .period-navigation {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+    margin: 20px 0;
+}
+
+#weekView .period-title,
+#monthView .period-title {
+    flex: 1;
+    min-width: 0;
+
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 500;
+
+    text-align: center;
+}
+
+.period-navigation .period-ring {
+    width: 36px;
+    height: 36px;
+}
+
+.period-ring span {
+    width: 32px;
+    height: 32px;
+    font-size: 9px;
+}
+
+#weekView .period-navigation button,
+#monthView .period-navigation button {
+    width: 25px;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+
+/* 62. EDITORIAL – MÅNADSKALENDERN */
+
+.month-grid {
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.month-cell {
+    border-radius: 0;
+    border: 1px solid transparent;
+
+    min-height: 85px;
+    padding: 5px 3px;
+
+    background: var(--white);
+}
+
+.month-cell.outside-month {
+    background: var(--light);
+    color: var(--muted);
+}
+
+.month-cell.current-day {
+    background: var(--taupe);
+}
+
+.month-cell.selected-day {
+    border-color: var(--brown);
+}
+
+.month-day-number {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 500;
+
+    margin-bottom: 6px;
+}
+
+.month-weekdays {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.month-mini-task {
+    gap: 3px;
+    margin-bottom: 4px;
+}
+
+.month-category-line {
+    width: 2px;
+    border-radius: 0;
+}
+
+.month-detail-card {
+    border-radius: 6px;
+    padding: 14px;
+}
+
+.month-detail-list .week-task {
+    min-height: 38px;
+}
+
+.month-detail-list .week-task:not(:last-child) {
+    border-bottom: 1px solid var(--border);
+}
+
+.month-detail-list .week-check {
+    width: 13px;
+    height: 13px;
+    border-radius: 0;
+}
+
+
+/* 63. IPAD – PLANERINGSVYER */
+
+@media screen and (min-width: 700px) {
+
+    .week-card {
+        padding: 14px;
+        min-height: 115px;
+    }
+
+    .week-card-title {
+        font-size: 13px;
+    }
+
+    .week-card-date {
+        font-size: 10px;
+    }
+
+    .week-task {
+        font-size: 12px;
+    }
+
+    .month-cell {
+        min-height: 105px;
+        padding: 7px;
+    }
+
+}
+/* 64. EDITORIAL – SEKTIONSRUBRIKER */
+
+.section-label,
+.day-paper-title {
+    font-size: 10px;
+    font-weight: 500;
+
+    letter-spacing: 2.5px;
+    word-spacing: 8px;
+
+    text-transform: uppercase;
+    color: var(--brown);
+}
+
+.section-label {
+    margin: 24px 2px 12px;
+}
+
+
+/* 65. MINA KATEGORIER */
+
+.category-grid {
+    gap: 8px;
+}
+
+.category-card,
+.list-card {
+    background: var(--white);
+    border-radius: 6px;
+
+    min-height: 90px;
+    padding: 16px;
+
+    gap: 12px;
+    box-shadow: none;
+}
+
+.category-icon,
+.list-icon {
+    background: transparent !important;
+
+    width: 25px;
+    height: 25px;
+
+    border-radius: 0;
+}
+
+.category-icon svg,
+.list-icon svg {
+    width: 23px;
+    height: 23px;
+
+    stroke-width: 1.3;
+}
+
+.category-name,
+.list-name {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.new-list-card {
+    border-radius: 6px;
+    min-height: 90px;
+
+    border: 1px dashed var(--brown);
+
+    font-size: 11px;
+    font-weight: 400;
+}
+
+
+/* 66. KALENDERLISTOR */
+
+.calendar-lists {
+    background: var(--white);
+    border-radius: 6px;
+
+    padding: 0 14px;
+    gap: 0;
+}
+
+.calendar-list-card,
+.calendar-list-row {
+    background: transparent;
+
+    border-radius: 0;
+    padding: 14px 0;
+
+    min-height: 48px;
+    font-size: 13px;
+}
+
+.calendar-lists > :not(:last-child) {
+    border-bottom: 1px solid var(--border);
+}
+
+.calendar-list-card svg,
+.calendar-list-row svg,
+.all-tasks-button svg {
+    stroke-width: 1.3;
+}
+
+.all-tasks-button {
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 400;
+
+    margin-top: 12px;
+    padding: 14px;
+}
+
+
+/* 67. UNDERKATEGORIER OCH GRUPPER */
+
+.group-card,
+.room-card {
+    border-radius: 6px;
+    padding: 16px 14px;
+
+    margin-bottom: 10px;
+    box-shadow: none;
+}
+
+.group-title,
+.room-title {
+    font-size: 10px;
+    font-weight: 500;
+
+    letter-spacing: 1.8px;
+    word-spacing: 5px;
+
+    text-transform: uppercase;
+    color: var(--brown);
+}
+
+.group-header,
+.room-header {
+    margin-bottom: 8px;
+}
+
+.group-task-list {
+    border-top: 1px solid var(--border);
+    padding-top: 5px;
+}
+
+
+/* 68. CHECKLISTOR I KATEGORIER */
+
+.group-task-list .task-card,
+.group-task-list .week-task {
+    position: relative;
+
+    background: transparent;
+    border-radius: 0;
+
+    min-height: 40px;
+    padding: 10px 0;
+
+    gap: 12px;
+    align-items: center;
+}
+
+.group-task-list .task-card:not(:last-child)::after,
+.group-task-list .week-task:not(:last-child)::after {
+    content: "";
+
+    position: absolute;
+    bottom: 0;
+    left: 25px;
+    right: 0;
+
+    height: 1px;
+    background: var(--border);
+}
+
+.group-task-list .task-check,
+.group-task-list .week-check {
+    width: 13px;
+    height: 13px;
+
+    border-radius: 0;
+    align-self: center;
+}
+
+.group-task-list .task-content {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.group-task-list .task-name-button {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+}
+
+.group-task-list .task-category {
+    font-size: 9px;
+    text-align: right;
+
+    max-width: 38%;
+    flex-shrink: 0;
+}
+
+
+/* 69. FILTER I LISTOR */
+
+.list-filter,
+.filter-chip,
+.subcategory-chip {
+    background: transparent;
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.list-filter.active,
+.filter-chip.active,
+.subcategory-chip.active {
+    background: var(--taupe);
+    color: var(--dark);
+
+    border-color: var(--taupe);
+}
+
+
+/* 70. IPAD – MINA LISTOR */
+
+@media screen and (min-width: 700px) {
+
+    .category-card,
+    .list-card,
+    .new-list-card {
+        min-height: 105px;
+    }
+
+    .category-card,
+    .list-card {
+        padding: 18px;
+    }
+
+    .category-name,
+    .list-name {
+        font-size: 14px;
+    }
+
+}
+/* 71. EDITORIAL – POPUPFÖNSTER */
+
+#taskPopup {
+    background: var(--white);
+    border-radius: 10px;
+
+    padding: 18px 22px 24px;
+    box-shadow: none;
+
+    border: 1px solid var(--border);
+}
+
+.popup-header {
+    margin-bottom: 16px;
+}
+
+#popupContext {
+    font-size: 9px;
+    letter-spacing: 2px;
+    word-spacing: 5px;
+    text-transform: uppercase;
+}
+
+.popup-title,
+#popupTitle {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 500;
+
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.popup-subtitle,
+.popup-hint {
+    text-align: center;
+    line-height: 1.6;
+}
+
+
+/* 72. MINIMALISTISKA ALTERNATIV */
+
+.popup-options,
+.choice-list,
+.question-options {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+}
+
+.popup-option,
+.choice-option,
+.question-option {
+    min-height: 46px;
+
+    background: transparent;
+    border-radius: 0;
+
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--border);
+
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.popup-option:last-child,
+.choice-option:last-child,
+.question-option:last-child {
+    border-bottom: none;
+}
+
+.popup-option svg,
+.choice-option svg,
+.question-option svg {
+    stroke-width: 1.3;
+    width: 14px;
+    height: 14px;
+}
+
+.period-option {
+    background: transparent;
+    border-radius: 0;
+
+    border-bottom: 1px solid var(--border);
+
+    margin-bottom: 0;
+    padding: 12px 2px;
+}
+
+
+/* 73. INMATNINGSFÄLT */
+
+#taskPopup input:not([type="checkbox"]):not([type="radio"]),
+#taskPopup textarea,
+#taskPopup select {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    padding: 13px 12px;
+    font-size: 16px;
+}
+
+#taskPopup input:focus,
+#taskPopup textarea:focus,
+#taskPopup select:focus {
+    border-color: var(--brown);
+}
+
+#taskPopup .primary-button {
+    border-radius: 4px;
+    min-height: 44px;
+
+    font-weight: 400;
+    letter-spacing: 0.5px;
+}
+
+#taskPopup .secondary-button {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+
+/* 74. KATEGORIVAL */
+
+.category-options {
+    gap: 7px;
+}
+
+.category-option {
+    background: transparent;
+    border: 1px solid var(--border);
+
+    border-radius: 4px;
+    padding: 10px 12px;
+
+    font-weight: 400;
+}
+
+.category-option.selected {
+    background: var(--taupe);
+    border-color: var(--taupe);
+}
+
+.no-category-button {
+    border: none;
+    border-radius: 0;
+}
+
+
+/* 75. DATUMVÄLJARE */
+
+.calendar-header strong {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.calendar-grid {
+    gap: 3px;
+}
+
+.calendar-weekday {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.calendar-day {
+    background: transparent;
+    border-radius: 3px;
+
+    font-weight: 400;
+}
+
+.calendar-day.today {
+    background: var(--taupe);
+    font-weight: 400;
+}
+
+.calendar-day.selected {
+    background: var(--brown);
+    color: var(--white);
+}
+
+
+/* 76. MASSREDIGERING */
+
+.bulk-list,
+.selection-list {
+    background: transparent;
+    padding: 0;
+}
+
+.bulk-row,
+.selection-row {
+    min-height: 44px;
+    border-bottom-color: var(--border);
+}
+
+.bulk-actions button {
+    border-radius: 4px;
+}
+
+.bulk-toolbar,
+.selection-toolbar {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+}
+
+
+/* 77. POPUP PÅ SMALA SKÄRMAR */
+
+@media screen and (max-width: 360px) {
+
+    #taskPopup {
+        padding: 14px 16px 20px;
+    }
+
+    .popup-title,
+    #popupTitle {
+        font-size: 25px;
+    }
+
+}
+/* 78. EDITORIAL – MASSREDIGERING */
+
+#taskPopup .bulk-controls {
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+#taskPopup .bulk-controls button {
+    background: transparent !important;
+    color: var(--brown) !important;
+
+    border: none;
+    border-radius: 0;
+
+    padding: 8px 0;
+    font-size: 11px;
+    font-weight: 400;
+
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* Uppgiftslistan */
+
+#taskPopup .bulk-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    gap: 0;
+}
+
+#taskPopup .bulk-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-height: 48px;
+
+    background: transparent !important;
+    color: var(--dark);
+
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+
+    padding: 10px 4px;
+    gap: 12px;
+
+    text-align: left;
+}
+
+#taskPopup .bulk-row.selected {
+    background: var(--light) !important;
+}
+
+
+/* Uppgiftsnamn och kategori */
+
+#taskPopup .bulk-row .task-content {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+
+    gap: 4px;
+    text-align: left;
+}
+
+#taskPopup .bulk-row .task-text {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--dark);
+}
+
+#taskPopup .bulk-row .task-category {
+    font-size: 9px;
+    color: var(--muted);
+
+    text-align: left;
+    max-width: 100%;
+}
+
+
+/* Fyrkantiga kryssrutor */
+
+#taskPopup .bulk-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 14px;
+    height: 14px;
+
+    flex-shrink: 0;
+
+    background: transparent;
+    border: 1px solid var(--brown);
+    border-radius: 0;
+}
+
+#taskPopup .bulk-checkbox svg {
+    display: none;
+}
+
+#taskPopup .bulk-row.selected .bulk-checkbox {
+    background: var(--brown);
+}
+
+#taskPopup .bulk-row.selected .bulk-checkbox::after {
+    content: "✓";
+    color: white;
+    font-size: 11px;
+}
+
+
+/* Antal markerade uppgifter */
+
+#taskPopup .bulk-count {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+
+    margin: 14px 0 8px;
+}
+
+
+/* Redigeringsalternativ */
+
+#taskPopup .bulk-actions .secondary-button {
+    background: transparent;
+    border: none;
+
+    font-size: 11px;
+    font-weight: 400;
+
+    padding: 10px 4px;
+}
+
+#taskPopup .bulk-actions svg {
+    width: 21px;
+    height: 21px;
+
+    stroke-width: 1.4;
+}
+
+#taskPopup .bulk-actions button:disabled {
+    opacity: 0.35;
+}
+/* 79. EDITORIAL – VANOR */
+
+.habit-tracker-card {
+    background: var(--white);
+    border-radius: 6px;
+
+    padding: 18px 12px;
+    box-shadow: none;
+}
+
+.habit-tracker-card::before {
+    content: "MINA VANOR";
+
+    display: block;
+    text-align: center;
+
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 500;
+
+    letter-spacing: 3px;
+    word-spacing: 8px;
+
+    color: var(--brown);
+    margin-bottom: 20px;
+}
+
+
+/* Vanornas tabell */
+
+.habit-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.habit-table th {
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--muted);
+
+    padding-bottom: 10px;
+}
+
+.habit-table td {
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    border-top: 1px solid var(--border);
+}
+
+.habit-name-cell {
+    text-align: left;
+    background: var(--white);
+}
+
+.habit-name {
+    font-size: 12px;
+    font-weight: 400;
+
+    text-align: left;
+    line-height: 1.4;
+}
+
+
+/* 80. VANORNAS REGISTRERINGSRUTOR */
+
+.habit-square {
+    width: 20px;
+    height: 20px;
+
+    border-radius: 0;
+    border: 1px solid var(--border);
+
+    background: transparent;
+    color: var(--brown);
+
+    font-size: 11px;
+    font-weight: 400;
+
+    padding: 0;
+}
+
+.habit-square.done {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: white;
+}
+
+.habit-square.today:not(.done) {
+    border-color: var(--brown);
+    background: var(--taupe);
+}
+
+.habit-square.future {
+    background: var(--light);
+    opacity: 0.6;
+}
+
+
+/* Månadsvyn */
+
+.habit-month-table .habit-square {
+    width: 12px;
+    height: 12px;
+
+    min-width: 12px;
+    font-size: 8px;
+}
+
+.habit-month-table th,
+.habit-month-table td {
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+.habit-month-table .habit-name-cell {
+    padding-right: 10px;
+}
+
+
+/* Årsöversikten */
+
+.heatmap-cell {
+    border-radius: 0;
+    border: 1px solid var(--border);
+}
+
+.heatmap-cell.done {
+    background: var(--brown);
+    border-color: var(--brown);
+}
+
+.heatmap-cell.outside {
+    background: transparent;
+    border-color: transparent;
+}
+
+
+/* 81. VANORNAS FRAMSTEG */
+
+.habit-progress-card {
+    background: var(--white);
+    border-radius: 6px;
+
+    padding: 18px 14px;
+    margin-top: 12px;
+}
+
+.habit-progress-card::before {
+    content: "FRAMSTEG";
+
+    display: block;
+    text-align: center;
+
+    font-size: 10px;
+    font-weight: 400;
+
+    letter-spacing: 2.5px;
+    color: var(--brown);
+
+    margin-bottom: 20px;
+}
+
+.habit-progress-row {
+    margin-bottom: 16px;
+}
+
+.habit-progress-row:last-child {
+    margin-bottom: 0;
+}
+
+.habit-progress-label {
+    font-size: 12px;
+    font-weight: 400;
+
+    margin-bottom: 8px;
+}
+
+.habit-progress-value {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.habit-progress-card .progress-track {
+    height: 3px;
+    background: var(--border);
+}
+
+.habit-progress-card .progress-fill {
+    height: 3px;
+    background: var(--brown);
+
+    transition: width 0.2s ease;
+}
+/* 82. EDITORIAL – RUTINER */
+
+.routine-card {
+    background: var(--white);
+    border-radius: 6px;
+
+    padding: 18px 12px;
+    margin-bottom: 12px;
+
+    box-shadow: none;
+}
+
+.routine-card > .group-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 500;
+
+    letter-spacing: 2px;
+    word-spacing: 6px;
+
+    text-align: center;
+    text-transform: uppercase;
+
+    color: var(--brown);
+    margin-bottom: 18px;
+}
+
+
+/* Månadsrubriker */
+
+.routine-month-header {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+
+    gap: 8px;
+    padding-bottom: 8px;
+}
+
+.routine-month-labels {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    gap: 3px;
+    text-align: center;
+
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+
+/* 83. RUTINERNAS UPPGIFTER */
+
+.routine-row {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+
+    align-items: center;
+    gap: 8px;
+
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+}
+
+.routine-name {
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.4;
+    text-align: left;
+}
+
+.routine-frequency {
+    font-size: 9px;
+    font-weight: 400;
+
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.routine-periods {
+    gap: 3px;
+    min-width: 0;
+}
+
+.routine-periods button {
+    border-radius: 0;
+
+    font-size: 9px;
+    font-weight: 400;
+
+    padding: 0;
+    min-width: 0;
+
+    border-width: 1px;
+}
+
+
+/* 84. RUTINERNAS FÖRKLARING */
+
+.routine-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    gap: 12px;
+    margin: 16px 0;
+
+    font-size: 9px;
+    color: var(--muted);
+}
+
+.routine-legend button,
+.routine-legend span {
+    font-weight: 400;
+}
+
+
+/* 85. PERIODNAVIGERING */
+
+#habitsView .period-title,
+#routinesView .period-title {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+}
+
+#habitsView .period-navigation,
+#routinesView .period-navigation {
+    margin: 18px 0;
+}
+
+#habitsView .period-navigation svg,
+#routinesView .period-navigation svg {
+    stroke-width: 1.3;
+}
+
+
+/* 86. IPAD – VANOR OCH RUTINER */
+
+@media screen and (min-width: 700px) {
+
+    .habit-tracker-card,
+    .routine-card {
+        padding: 22px 18px;
+    }
+
+    .habit-square {
+        width: 26px;
+        height: 26px;
+    }
+
+    .habit-month-table .habit-square {
+        width: 15px;
+        height: 15px;
+    }
+
+    .habit-name,
+    .routine-name {
+        font-size: 13px;
+    }
+
+    .routine-frequency {
+        font-size: 10px;
+    }
+
+    .routine-month-labels {
+        font-size: 10px;
+    }
+
+}
+/* 87. KORRIGERAD ÅRSÖVERSIKT */
+
+.year-heatmap {
+    display: grid;
+
+    grid-template-rows: repeat(7, 11px);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+
+    gap: 3px;
+
+    width: max-content;
+    min-width: max-content;
+
+    padding-bottom: 8px;
+}
+
+.habit-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.year-heatmap .heatmap-cell {
+    width: 11px;
+    height: 11px;
+
+    min-width: 11px;
+    min-height: 11px;
+
+    padding: 0;
+    border-radius: 0;
+
+    background: var(--light);
+    border: 1px solid var(--border);
+}
+
+.year-heatmap .heatmap-cell.done {
+    background: var(--brown) !important;
+    border-color: var(--brown) !important;
+    opacity: 1;
+}
+
+.year-heatmap .heatmap-cell.today:not(.done) {
+    background: var(--taupe);
+    border-color: var(--brown);
+}
+
+.year-heatmap .heatmap-cell.outside {
+    visibility: hidden;
+}
+/* 88. ÅRSÖVERSIKT – HELA ÅRET */
+
+.year-heatmap {
+    width: 100% !important;
+    min-width: 0 !important;
+
+    grid-template-columns:
+        repeat(var(--year-weeks, 53), minmax(0, 1fr));
+
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+
+    gap: 2px;
+}
+
+.year-heatmap .heatmap-cell {
+    width: 100% !important;
+    height: auto !important;
+
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    aspect-ratio: 1;
+    box-sizing: border-box;
+}
+
+.year-month-labels {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+
+    font-size: 8px;
+    color: var(--muted);
+
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+
+/* 89. VECKORUBRIK */
+
+.week-period-heading {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    gap: 5px;
+}
+
+.week-period-number {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.week-period-dates {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+}
+/* 90. ÅRSÖVERSIKT – MÅNADSKALENDRAR */
+
+.year-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    grid-auto-flow: column;
+
+    gap: 20px 14px;
+    margin: 20px 0;
+}
+
+.year-calendar-month {
+    min-width: 0;
+}
+
+.year-calendar-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--brown);
+
+    margin-bottom: 8px;
+}
+
+.year-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.year-calendar-weekday {
+    font-size: 8px;
+    color: var(--muted);
+    text-align: center;
+    padding-bottom: 4px;
+}
+
+.year-calendar-days .heatmap-cell {
+    width: 100% !important;
+    height: auto !important;
+
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    aspect-ratio: 1;
+    box-sizing: border-box;
+
+    padding: 0;
+    border-radius: 0;
+    border: 1px solid var(--border);
+    background: var(--light);
+}
+
+.year-calendar-days .heatmap-cell.done {
+    background: var(--brown) !important;
+    border-color: var(--brown) !important;
+    opacity: 1;
+}
+
+.year-calendar-days .heatmap-cell.today:not(.done) {
+    background: var(--taupe);
+    border-color: var(--brown);
+}
+
+.year-calendar-days .heatmap-cell.future {
+    opacity: 0.5;
+}
+
+.year-calendar-empty {
+    aspect-ratio: 1;
+    visibility: hidden;
+}
+/* 91. GEMENSAM TIDSLINJE */
+
+.timeline-row,
+.routine-month-header {
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 8px;
+}
+
+.routine-month-labels {
+    gap: 0;
+    width: 100%;
+
+    font-size: 9px;
+    text-align: center;
+}
+
+.timeline-row {
+    min-height: 48px;
+    align-items: center;
+}
+
+.routine-timeline {
+    position: relative;
+
+    width: 100%;
+    height: 24px;
+    min-width: 0;
+}
+
+.routine-timeline button {
+    position: absolute;
+    top: 0;
+
+    height: 24px !important;
+    min-width: 0 !important;
+
+    padding: 0 !important;
+
+    box-sizing: border-box;
+
+    border-radius: 0 !important;
+    border-width: 1px;
+
+    font-size: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+
+    clip-path: inset(0 1px 0 0);
+}
+
+.timeline-row .routine-name {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.timeline-row .routine-frequency {
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.routine-month-header {
+    margin-bottom: 4px;
+}
+
+
+/* 92. TIDSLINJE PÅ IPAD */
+
+@media screen and (min-width: 700px) {
+
+    .routine-timeline,
+    .routine-timeline button {
+        height: 28px !important;
+    }
+
+    .routine-month-labels {
+        font-size: 10px;
+    }
+
+}
+/* 93. DISKRETA STÖDLINJER */
+
+.routine-timeline {
+    isolation: isolate;
+}
+
+.routine-month-guide {
+    position: absolute;
+
+    top: -12px;
+    bottom: -12px;
+
+    width: 1px;
+
+    background: var(--border);
+    opacity: 0.65;
+
+    z-index: 0;
+    pointer-events: none;
+}
+
+.routine-timeline button {
+    z-index: 1;
+}
+/* 94. MINIMALISTISK FILTERRAD */
+
+#routineGrouping:empty {
+    display: none;
+}
+
+#routineFilters,
+#habitFilters {
+    display: block;
+    margin: 8px 0 16px;
+}
+
+.compact-tracker-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    gap: 12px;
+}
+
+.tracker-filter-summary {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.tracker-filter-button {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+    padding: 8px 0 8px 12px;
+
+    background: transparent !important;
+    border: none;
+
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.tracker-filter-button svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.4;
+}
+
+
+/* 95. FILTERMENY I POPUP */
+
+.tracker-filter-section {
+    margin-bottom: 20px;
+}
+
+.tracker-filter-label {
+    font-size: 10px;
+    font-weight: 400;
+
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    word-spacing: 5px;
+
+    color: var(--muted);
+
+    margin: 0 0 8px;
+}
+
+.tracker-filter-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 40px;
+
+    background: transparent !important;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+
+    padding: 10px 0;
+
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+}
+
+.tracker-filter-option svg {
+    width: 15px;
+    height: 15px;
+
+    color: var(--brown);
+    stroke-width: 1.5;
+}
+/* 96. MJUKA SIDÖVERGÅNGAR */
+
+#planningView:not([hidden]),
+#listsView:not([hidden]),
+#habitsView:not([hidden]),
+#routinesView:not([hidden]) {
+    animation: plannerPageIn 0.18s ease-out;
+}
+
+@keyframes plannerPageIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* 97. MJUKARE POPUP */
+
+#popupOverlay:not([hidden]) {
+    animation: plannerOverlayIn 0.18s ease-out;
+}
+
+#popupOverlay:not([hidden]) #taskPopup {
+    animation: plannerPopupIn 0.22s ease-out;
+}
+
+@keyframes plannerOverlayIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes plannerPopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* 98. RESPONS VID TRYCK */
+
+.task-check,
+.week-check,
+.habit-square,
+.category-card,
+.routine-timeline button {
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.12s ease;
+}
+
+.task-check:active,
+.week-check:active,
+.habit-square:active {
+    transform: scale(0.90);
+}
+
+.category-card:active {
+    transform: scale(0.985);
+}
+
+
+/* 99. MINSKAD RÖRELSE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #planningView,
+    #listsView,
+    #habitsView,
+    #routinesView,
+    #popupOverlay,
+    #taskPopup {
+        animation: none !important;
+    }
+
+    .task-check,
+    .week-check,
+    .habit-square,
+    .category-card,
+    .routine-timeline button {
+        transition: none !important;
+    }
+
+}
+
+/* 100. CENTRERAD DAGSRUBRIK */
+
+.day-heading {
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 16px;
+}
+
+.day-date-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+}
+
+#currentDate {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 500;
+    margin: 0;
+}
+
+#currentWeekday {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    word-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    margin: 0;
+}
+
+
+/* 101. NAVIGERING MELLAN DAGAR */
+
+.day-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 40px;
+    background: transparent;
+    border: none;
+    color: var(--brown);
+}
+
+.day-arrow svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.3;
+}
+
+.return-today {
+    display: block;
+    margin: -4px auto 16px;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+
+/* 102. FRAMSTEG VID ATT GÖRA */
+
+.day-paper-header {
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.day-paper-title {
+    grid-column: 2;
+    margin: 0;
+}
+
+.day-paper-header .day-progress-ring {
+    grid-column: 3;
+    width: 32px;
+    height: 32px;
+}
+
+.day-paper-header .day-progress-ring span {
+    width: 28px;
+    height: 28px;
+    background: var(--white);
+    font-size: 9px;
+}
+/* 103. STRECK UNDER ATT GÖRA */
+
+.day-paper-title {
+    justify-self: center;
+    width: fit-content;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+}
+/* 104. SNABBPLANERING */
+
+#addToday,
+#addTomorrow,
+#planWeekButton {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    min-height: 32px;
+    padding: 8px 10px;
+
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 400;
+
+    text-align: center;
+    box-shadow: none;
+}
+
+#planWeekButton {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+}
+/* 105. SNABBKNAPPARNAS DESIGN */
+
+#addToday,
+#addTomorrow,
+#planWeekButton {
+    background: var(--white) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 4px !important;
+
+    height: 32px !important;
+    min-height: 32px !important;
+
+    font-size: 11px !important;
+    font-weight: 400 !important;
+
+    padding: 6px 10px !important;
+}
+/* 106. SNABBPLANERINGENS INMATNING */
+
+.quick-plan-subtitle {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.quick-plan-label {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin: 20px 0 10px;
+}
+
+.quick-plan-existing {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.quick-plan-empty {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 0;
+}
+
+.quick-plan-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.quick-plan-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.quick-plan-remove,
+.quick-plan-add {
+    background: transparent !important;
+    border: none !important;
+    color: var(--brown);
+    font-size: 12px;
+}
+
+.quick-plan-remove svg {
+    width: 14px;
+    height: 14px;
+}
+
+.quick-plan-add {
+    display: block;
+    margin: 12px auto;
+}
+/* 107. KOMPAKT SNABBPLANERING */
+
+.quick-plan-subtitle {
+    margin-bottom: 12px;
+}
+
+.quick-plan-label {
+    margin: 14px 0 8px;
+}
+
+.quick-plan-row .popup-input {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+}
+
+.quick-plan-existing .task-card {
+    min-height: 36px;
+    padding: 6px 0;
+    background: transparent;
+}
+
+.quick-plan-row {
+    margin-bottom: 6px;
+}
+
+.quick-plan-add {
+    margin: 8px auto;
+    padding: 6px;
+}
+/* 108. KATEGORIER I SNABBPLANERING */
+
+.quick-plan-item {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.quick-plan-category {
+    width: auto;
+    max-width: 100%;
+
+    background: transparent !important;
+    border: none !important;
+
+    color: var(--brown);
+    font-size: 11px;
+
+    padding: 4px 0;
+    min-height: 26px;
+
+    box-shadow: none;
+}
+
+.quick-plan-item .quick-plan-row {
+    margin-bottom: 2px;
+}
+/* 109. FLER ALTERNATIV I SNABBPLANERING */
+
+.quick-plan-more {
+    background: transparent !important;
+    border: none !important;
+    color: var(--brown);
+    padding: 6px;
+}
+
+.quick-plan-more svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.5;
+}
+
+.quick-plan-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    background: var(--light);
+    border-radius: 4px;
+
+    padding: 12px;
+    margin-top: 8px;
+}
+
+.quick-plan-extra label {
+    font-size: 10px;
+    color: var(--brown);
+}
+
+.quick-plan-extra select,
+.quick-plan-extra input,
+.quick-plan-extra textarea {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    padding: 8px;
+    font-size: 16px;
+    color: var(--dark);
+}
+
+.quick-plan-extra textarea {
+    resize: vertical;
+}
+/* 110. VECKOPLANERING */
+.week-plan-steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:16px 0 22px}
+.week-plan-step{display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px 0;background:transparent;color:var(--muted);font-size:10px;border:0}
+.week-plan-step-line{width:100%;height:3px;background:var(--border)}
+.week-plan-step.active{color:var(--brown)}
+.week-plan-step.active .week-plan-step-line{background:var(--brown)}
+.week-plan-navigation{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;margin:16px 0}
+.week-plan-heading{text-align:center}.week-plan-heading h3{font-family:var(--serif);font-size:26px;font-weight:500;margin:0 0 5px}.week-plan-heading span{font-size:11px;color:var(--muted)}
+.week-plan-navigation button:disabled{opacity:.25}
+.week-plan-summary-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere}
+.week-plan-edit{background:transparent;color:var(--brown);font-size:10px;padding:5px;flex-shrink:0;text-decoration:underline}
+
+/* Editorial Collection */
+
+body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:var(--background)}
+.app-header{position:relative;min-height:54px}.header-title{flex:1;min-width:0}.app-header h1{font-family:var(--serif);font-size:clamp(17px,4.6vw,27px);font-weight:400;text-transform:uppercase;letter-spacing:2px;margin:0}.header-actions{gap:3px}.header-actions button{padding:4px}.bottom-navigation{background:var(--nav-bg,#655b50)!important;border:0!important;box-shadow:none!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}.bottom-tab{color:#e9e5e0!important;font-size:10px!important;flex:1;min-width:0}.bottom-tab.active{color:#fff!important}.bottom-tab.active svg{background:transparent!important;color:#fff!important}.task-card,.week-task,.day-paper .task-card{border:0!important;box-shadow:none!important;min-height:30px;padding-top:4px;padding-bottom:4px}.task-card .task-content{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;min-width:0}.task-category{font-size:9px!important;text-transform:uppercase;letter-spacing:.5px;flex-shrink:0}.task-name-button{font-size:var(--task-size);font-weight:400}.task-check,.week-check{border-radius:0!important}.day-paper,.week-card,.group-card,#taskPopup,.editorial-card{border-radius:var(--radius)!important;box-shadow:none!important}.month-cell{background:transparent!important;border:0!important;min-height:45px!important;align-items:center!important;justify-content:center!important;gap:4px;padding:4px!important}.month-cell.current-day .month-day-number{outline:1px solid var(--brown);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}.month-cell.selected-day{background:var(--taupe)!important}.calendar-progress{height:3px;width:65%;background:var(--taupe);display:block;border-radius:3px;overflow:hidden}.calendar-progress>span{display:block;height:100%;background:var(--brown)}.month-grid{gap:2px!important}.editorial-card{background:var(--white);padding:14px;min-width:0;display:flex;flex-direction:column;gap:9px;margin-bottom:12px}.editorial-label,.section-label{font-size:10px!important;font-weight:500;letter-spacing:1.6px;text-transform:uppercase;margin:0;color:var(--dark)}.editorial-description{font-size:10px;color:var(--muted);margin:0;line-height:1.5}.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.dashboard-grid .editorial-card{margin:0;padding:10px}.dashboard-grid .task-card{background:transparent;padding:3px 0;min-height:26px;gap:6px}.dashboard-grid .task-category{display:none}.dashboard-grid .task-name-button{font-size:11px}.dashboard-calendar{background:var(--taupe)}.dashboard-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.dashboard-date{position:relative;background:transparent;color:var(--dark);font-size:10px;padding:3px 0;aspect-ratio:1;border-radius:50%;min-width:0}.dashboard-date.today{outline:1px solid var(--brown)}.dashboard-date.chosen{background:var(--white)}.dashboard-date.outside{opacity:.35}.dashboard-date.has-tasks:after{content:'';position:absolute;bottom:2px;left:48%;width:3px;height:3px;background:var(--brown);border-radius:50%}.dashboard-calendar .period-navigation,.dashboard-calendar h2{font-size:12px!important;margin:0}.dashboard-calendar button svg{width:12px}.dashboard-habits{background:var(--brown);color:var(--white)}.dashboard-habits .editorial-label,.dashboard-habits .editorial-link{color:inherit}.dashboard-habit-line,.dashboard-birthday{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px}.dashboard-birthday{justify-content:flex-start}.birthday-date{display:grid;min-width:32px;text-align:center}.birthday-date strong{font-family:var(--serif);font-size:25px;font-weight:400}.birthday-date small{font-size:9px;text-transform:uppercase}.dashboard-bar{height:3px;background:var(--taupe)}.dashboard-bar span{display:block;height:100%;background:var(--white)}.editorial-link{background:transparent;color:var(--dark);padding:2px 0;font-size:11px;text-align:left}.editorial-list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editorial-list-section{display:grid;gap:10px;margin-bottom:16px}.category-grid{display:block!important}.category-card{align-items:flex-start!important;justify-content:center!important;min-height:78px;text-align:left;gap:5px!important;background:var(--white)!important}.category-name{font-family:var(--serif);font-size:20px!important;font-weight:400!important}.editorial-setting{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:12px;min-height:34px}.editorial-setting select{width:auto;max-width:55%;font-size:12px}.editorial-setting input[type=checkbox],.editorial-days input{width:auto;accent-color:var(--brown)}.editorial-setting input[type=color]{width:45px;height:30px;padding:2px}.theme-choice{background:var(--background);color:var(--dark);padding:7px;display:grid;gap:6px;font-size:11px}.theme-swatches{display:flex;height:30px;overflow:hidden;border-radius:3px}.theme-swatches span{flex:1}.editorial-days{display:flex;flex-wrap:wrap;gap:8px}.editorial-days label{display:flex;align-items:center;font-size:11px;gap:3px}html[data-density=Luftig] .task-card{min-height:48px}html[data-density=Standard] .task-card{min-height:39px}html[data-animations=off] *{animation:none!important;transition:none!important}@media(max-width:390px){.dashboard-grid .editorial-card{padding:8px}.dashboard-grid{gap:7px}.bottom-tab span{font-size:9px}.app-header h1{letter-spacing:1px}}
+.has-editorial-subtasks{flex-wrap:wrap}.editorial-subtasks{flex-basis:100%;padding-left:25px;display:grid;gap:7px}.editorial-subtask{display:flex;align-items:center;gap:8px;font-size:11px}.sub-done{text-decoration:line-through;opacity:.65}
+/* Speciallistor 3.1 */
+.special-inline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.special-inline input{flex:1;min-width:0}.special-label{display:block;font-size:11px;color:var(--muted);margin:10px 0 4px}.special-check{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}.special-check input{width:14px;height:14px;accent-color:var(--brown)}.special-notes{white-space:pre-wrap;font-size:12px;line-height:1.6}.special-highlight{background:var(--taupe)}.editorial-card progress{width:100%;height:5px;accent-color:var(--brown)}.editorial-card h4{margin:12px 0 5px}.editorial-card .secondary-button{margin-top:8px}.editorial-subtasks .week-task{width:100%}
+/* 3.2 */
+.routine-list32{justify-content:flex-start;gap:8px;min-height:30px}.routine-list32 .editorial-link{flex:1;text-align:left}.routine-list32.future32{opacity:.55}.special-check input[type=checkbox]{width:14px;height:14px;min-height:0;accent-color:var(--brown)}
+/* 3.7 */
+.month-day-number,.dashboard-date,.calendar-day{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:500!important}.dashboard-date{font-size:15px}.month-day-number{font-size:22px!important}.dashboard-calendar .period-title{font-size:20px!important;line-height:1.05}.year37{display:block;font:11px Manrope,sans-serif;color:var(--muted);margin-top:3px}.dashboard-calendar .period-navigation button{width:20px;min-height:30px}.dashboard-calendar-grid{gap:1px}.editorial-label,.section-label,.day-paper-title,.app-header h1{word-spacing:.35em}.task-check,.week-check,.habit-cell{border-radius:50%!important}.task-check,.week-check{width:15px!important;height:15px!important;min-width:15px!important;font-size:10px!important}.week-card.current-day .week-task-list{border-top:1px solid var(--white)!important}.empty37{text-align:center!important;font-size:11px!important;color:var(--muted)!important;font-weight:400!important;margin:6px 0!important;padding:4px!important}.grocery37 input{font-size:12px!important;padding:7px 9px!important;min-height:30px}.grocery37 button{padding:5px 10px;min-height:30px}.grocery37~.task-list{margin:2px 0;gap:3px}.grocery37~.secondary-button{margin-top:2px!important}.editorial-setting select,#settingsView select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23817569'/%3E%3C/svg%3E") no-repeat right center!important;border:0!important;padding:5px 17px 5px 4px!important;text-align:right;font-size:12px!important;color:var(--muted)!important}.editorial-setting>label{flex:1;display:flex;align-items:center;gap:8px;min-width:0}.editorial-setting>button.editorial-link{flex:0 0 24px;text-align:center}.editorial-setting input[type=checkbox],.editorial-days input,.special-check input,#settingsView input[type=checkbox]{appearance:none;-webkit-appearance:none;width:15px!important;height:15px!important;min-width:15px;padding:0!important;border:1px solid var(--muted);border-radius:50%;background:transparent;display:inline-grid;place-items:center;vertical-align:middle;flex-shrink:0;margin:0}.editorial-setting input:checked,.editorial-days input:checked,.special-check input:checked,#settingsView input[type=checkbox]:checked{background:var(--brown);border-color:var(--brown)}input[type=checkbox]:checked:where(.editorial-setting input,.editorial-days input,.special-check input,#settingsView input)::after{content:'✓';font-size:10px;color:white}.month-week37{padding:9px;border-radius:var(--radius)}.current37{background:var(--taupe)}.week-head37{display:flex;width:100%;justify-content:space-between;align-items:center;background:transparent;color:var(--dark);padding:0;text-align:left}.week-head37 strong{font-weight:500;display:block}.week-head37 small,.range37{display:block;color:var(--muted);font-size:10px;white-space:nowrap}.week-head37 svg{width:15px}.week-body37{border-top:1px solid var(--border);margin-top:8px;padding-top:4px}.checks37{display:flex;gap:4px;flex-wrap:wrap}.habit37 .week-check::after{inset:-2px}.habit37 .task-name-button{width:auto;flex:1}.dashboard-grid .secondary-button,#quickAddButtons button,#planWeekButton{min-height:32px;padding:6px;font-size:11px}.dashboard-grid .secondary-button{margin:0}
+/* 3.7.1 – Kalenderjustering */
+
+.dashboard-date,
+.month-day-number,
+.calendar-day {
+    font-variant-numeric: lining-nums;
+    line-height: 1 !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+}
+
+.dashboard-date {
+    font-size: 13px !important;
+}
+
+.month-day-number {
+    font-size: 18px !important;
+    width: 25px;
+    height: 25px;
+    margin: 0 !important;
+}
+
+.calendar-day {
+    font-size: 16px !important;
+}
+
+.dashboard-date.today,
+.dashboard-date.today.chosen,
+.month-cell.current-day .month-day-number,
+.calendar-day.today {
+    background: var(--brown) !important;
+    color: var(--white) !important;
+    border-radius: 50% !important;
+    outline: none !important;
+}
+
+.dashboard-date.today.has-tasks::after {
+    background: var(--white);
+}
+/* 3.7.2 – Kalendercirklar */
+
+.dashboard-date.today,
+.dashboard-date.today.chosen,
+.month-cell.current-day .month-day-number,
+.calendar-day.today {
+    background: transparent !important;
+    color: var(--brown) !important;
+    border: 1px solid var(--brown) !important;
+    border-radius: 50% !important;
+    width: 28px !important;
+    height: 28px !important;
+    aspect-ratio: 1 !important;
+    display: grid !important;
+    place-items: center !important;
+    justify-self: center !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* Ta bort aktivitetsprickar på Dashboard */
+
+.dashboard-date::after,
+.dashboard-date.has-tasks::after {
+    display: none !important;
+    content: none !important;
+}

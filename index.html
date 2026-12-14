@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width,
+          initial-scale=1.0,
+          viewport-fit=cover">
+
+    <meta name="theme-color" content="#eae5de">
+
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+    <title>Min planering</title>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <!-- 1. SIDHUVUD -->
+
+    <header class="app-header">
+
+        <div class="header-title">
+
+            <button id="pageBackButton"
+                    class="icon-button"
+                    aria-label="Tillbaka"
+                    hidden>
+                <i data-lucide="chevron-left"></i>
+            </button>
+
+            <button id="settingsButton" class="icon-button" aria-label="Inställningar"><i data-lucide="settings"></i></button><h1 id="appTitle">Min planering</h1>
+
+        </div>
+
+        <div class="header-actions">
+
+            <button id="bulkCompleteButton"
+                    class="icon-button"
+                    aria-label="Bocka av flera uppgifter">
+                <i data-lucide="list-checks"></i>
+            </button>
+
+            <button id="bulkEditButton"
+                    class="icon-button"
+                    aria-label="Redigera uppgifter">
+                <i data-lucide="pencil"></i>
+            </button>
+
+            <button id="globalAddButton"
+                    class="add-button"
+                    aria-label="Lägg till uppgift">
+                <i data-lucide="plus"></i>
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- 2. APPENS HUVUDINNEHÅLL -->
+
+    <main id="appContent">
+<section id="dashboardView" hidden></section>
+<section id="settingsView" hidden></section>
+
+
+        <!-- 3. PLANERING -->
+
+        <section id="planningView">
+
+            <nav class="view-tabs">
+
+                <button class="view-tab active"
+                        id="dayTab">
+                    Idag
+                </button>
+
+                <button class="view-tab"
+                        id="weekTab">
+                    Vecka
+                </button>
+
+                <button class="view-tab"
+                        id="monthTab">
+                    Månad
+                </button>
+
+            </nav>
+
+
+            <!-- DAGSVY -->
+
+            <section id="dayView">
+
+                <div class="day-heading">
+
+    <div class="day-date-area">
+
+        <span id="currentWeekday"></span>
+
+        <h2 id="currentDate"></h2>
+
+    </div>
+
+    <div id="dayProgressRing"
+         class="day-progress-ring">
+
+        <span id="progressPercent">
+            0%
+        </span>
+
+    </div>
+
+</div>
+
+<div id="birthdayList"></div>
+
+<div id="progressFill" hidden></div>
+
+<div class="day-paper">
+
+    <h3 class="day-paper-title">
+        Att göra
+    </h3>
+
+    <ul id="taskList"
+        class="task-list">
+    </ul>
+
+    <div id="dayEmptyState" hidden></div>
+
+</div>
+
+                <div id="quickAddButtons">
+
+                    <button id="addToday">
+                        Planera idag
+                    </button>
+
+                    <button id="addTomorrow">
+                        Planera imorgon
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- VECKOVY -->
+
+            <section id="weekView" hidden>
+            </section>
+
+
+            <!-- MÅNADSVY -->
+
+            <section id="monthView" hidden>
+            </section>
+
+        </section>
+
+
+        <!-- 4. LISTOR -->
+
+        <section id="listsView" hidden>
+
+            <div id="listsHome">
+
+                <h2 class="section-label">
+                    Mina kategorier
+                </h2>
+
+                <div id="categoryGrid"
+                     class="category-grid">
+                </div>
+
+                <h2 class="section-label">
+                    Kalender
+                </h2>
+
+                <div id="calendarLists"
+                     class="calendar-lists">
+                </div>
+
+                <button id="allTasksButton"
+                        class="all-tasks-button">
+
+                    <i data-lucide="list"></i>
+
+                    <span>Alla uppgifter</span>
+
+                    <i data-lucide="chevron-right"></i>
+
+                </button>
+
+            </div>
+
+
+            <!-- ENSKILD LISTA -->
+
+            <div id="listDetailView" hidden>
+
+                <div id="listDetailHeader"></div>
+
+                <div id="listFilters"></div>
+
+                <div id="listDetailContent"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- 5. VANOR -->
+
+        <section id="habitsView" hidden>
+
+            <nav class="view-tabs tracker-tabs">
+
+                <button class="view-tab active"
+                        data-habit-period="week">
+                    Vecka
+                </button>
+
+                <button class="view-tab"
+                        data-habit-period="month">
+                    Månad
+                </button>
+
+                <button class="view-tab"
+                        data-habit-period="year">
+                    År
+                </button>
+
+            </nav>
+
+            <div id="habitNavigation"></div>
+
+            <div id="habitFilters"></div>
+
+            <div id="habitTracker"></div>
+
+            <div id="habitProgress"></div>
+
+            <div id="habitExtraContent"></div>
+
+        </section>
+
+
+        <!-- 6. RUTINER -->
+
+        <section id="routinesView" hidden>
+
+            <nav class="view-tabs tracker-tabs">
+
+                <button class="view-tab"
+                        data-routine-period="week">
+                    Vecka
+                </button>
+
+                <button class="view-tab"
+                        data-routine-period="month">
+                    Månad
+                </button>
+
+                <button class="view-tab active"
+                        data-routine-period="year">
+                    År
+                </button>
+
+            </nav>
+
+            <div id="routineNavigation"></div>
+
+            <div id="routineFilters"></div>
+
+            <div id="routineGrouping"></div>
+
+            <div id="routineTracker"></div>
+
+            <div id="routineLegend"></div>
+
+        </section>
+
+
+        <!-- 7. AVKLARADE UPPGIFTER -->
+
+        <button id="showCompletedButton"
+                class="show-completed-button">
+
+            Visa avklarade uppgifter
+
+        </button>
+
+    </main>
+
+
+    <!-- 8. NEDRE NAVIGERING -->
+
+    <nav class="bottom-navigation"
+         aria-label="Huvudmeny">
+
+        <button id="dashboardNav" class="bottom-tab"><i data-lucide="layout-grid"></i><span>Dashboard</span></button>
+        <button id="planningNav"
+                class="bottom-tab active">
+
+            <i data-lucide="calendar-days"></i>
+
+            <span>Planering</span>
+
+        </button>
+
+        <button id="listsNav"
+                class="bottom-tab">
+
+            <i data-lucide="list"></i>
+
+            <span>Listor</span>
+
+        </button>
+
+        <button id="habitsNav"
+                class="bottom-tab">
+
+            <i data-lucide="chart-no-axes-column"></i>
+
+            <span>Vanor</span>
+
+        </button>
+
+        <button id="routinesNav"
+                class="bottom-tab">
+
+            <i data-lucide="repeat"></i>
+
+            <span>Rutiner</span>
+
+        </button>
+
+    </nav>
+
+
+    <!-- 9. GEMENSAMT POPUPFÖNSTER -->
+
+    <div id="popupOverlay" hidden>
+
+        <div id="taskPopup"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="popupTitle">
+
+            <div class="popup-header">
+
+                <button id="popupBack"
+                        class="icon-button"
+                        aria-label="Tillbaka"
+                        hidden>
+
+                    <i data-lucide="arrow-left"></i>
+
+                </button>
+
+                <span id="popupContext"></span>
+
+                <button id="popupClose"
+                        class="icon-button"
+                        aria-label="Stäng">
+
+                    <i data-lucide="x"></i>
+
+                </button>
+
+            </div>
+
+            <div id="popupProgress"
+                 class="popup-progress"
+                 hidden>
+            </div>
+
+            <div id="popupContent"></div>
+
+            <div id="popupFooter"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- 10. MEDDELANDEN OCH ÅNGRA -->
+
+    <div id="toastContainer"
+         aria-live="polite">
+    </div>
+
+
+    <!-- 11. IMPORT AV SÄKERHETSKOPIA -->
+
+    <input id="backupImport"
+           type="file"
+           accept=".json,application/json"
+           hidden>
+
+
+    <!-- 12. IKONER OCH JAVASCRIPT -->
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js">
+    </script>
+
+    <script src="./script.js"></script>
+
+</body>
+
+</html>
