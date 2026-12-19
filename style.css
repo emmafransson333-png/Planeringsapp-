@@ -5564,16 +5564,6 @@ body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:
 .dashboard-date.chosen:not(.today){background:var(--white)!important;}
 .month-cell.selected-day:not(.current-day){background:var(--taupe)!important;}
 .month-cell.current-day.selected-day{background:transparent!important;}
-.move-handle38 {
-    background:transparent!important;color:var(--brown)!important;
-    flex:0 0 22px;align-self:center;width:22px;height:30px;padding:3px;
-    display:inline-flex;align-items:center;justify-content:center;
-    touch-action:none!important;cursor:grab;
-    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
-    opacity:.68;
-}
-.move-handle38 svg {width:15px;height:15px;stroke-width:1.5;}
-.dashboard-grid .move-handle38 {flex-basis:15px;width:15px;padding:0;}
 .drag-source38{opacity:.35!important;}
 .dragging38{user-select:none;-webkit-user-select:none;}
 .drag-ghost38{
@@ -5708,3 +5698,131 @@ body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:
     stroke-width: 1.4;
     color: var(--brown);
 }
+
+/* 3.8.4 – mindre uppgiftstext och flytt direkt via uppgiften */
+#planningView .week-card-title,
+#planningView .month-detail-title {
+    font-size: max(12px, calc(var(--task-size) - 1px));
+    font-weight: 500;
+}
+#planningView .week-task .task-name-button {
+    font-size: max(10px, calc(var(--task-size) - 2px));
+    line-height: 1.4;
+}
+#planningView #taskList .task-name-button {
+    font-size: max(11px, calc(var(--task-size) - 1px));
+}
+[data-move-direct384="true"] .task-name-button {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+[data-move-direct384="true"].drag-ready384 {
+    opacity: 0.65;
+}
+
+/* 3.8.5 – synliga framstegslinjer utan att flytta datumsiffrorna */
+#monthView .month-cell {
+    position: relative;
+}
+#monthView .calendar-progress {
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    transform: translateX(-50%);
+    width: 60%;
+    max-width: 30px;
+    height: 3px;
+    background: var(--white);
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brown) 26%, transparent);
+    overflow: hidden;
+    pointer-events: none;
+}
+#monthView .calendar-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--brown);
+    border-radius: inherit;
+    transition: width 0.2s ease;
+}
+
+/* 3.8.6 – Utkast, gemensamt med övriga planeringskort */
+.dashboard-grid .dashboard-drafts386 {
+    grid-column: 1 / -1;
+    gap: 4px;
+    padding: 12px;
+}
+.draft-heading386 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+    background: transparent;
+    color: var(--dark);
+    padding: 0;
+    text-align: left;
+}
+.draft-heading386 .editorial-label { flex: 1; }
+.draft-heading386 svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 1.4;
+    color: var(--brown);
+}
+.draft-row386 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 3px 0;
+    min-width: 0;
+}
+.draft-row386 .task-name-button {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 0;
+    font-size: max(11px, calc(var(--task-size) - 1px));
+    font-weight: 400;
+    line-height: 1.4;
+}
+.dashboard-drafts386 .draft-row386 {
+    min-height: 28px;
+    padding: 1px 0;
+}
+.dashboard-drafts386 .draft-row386 .task-name-button {
+    font-size: max(10px, calc(var(--task-size) - 2px));
+}
+.draft-row386 .task-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+}
+.draft-row386 .task-category {
+    max-width: 35%;
+    overflow-wrap: anywhere;
+}
+.draft-row386 .week-check { flex-shrink: 0; }
+.draft-more386 { min-height: 30px; color: var(--brown); }
+.dashboard-drafts386 > .list-add381 { align-self: flex-start; font-size: 11px; }
+.draft-toolbar386 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.draft-toolbar386 button { min-height: 40px; }
+.drafts-list386 { gap: 0; padding: 10px 14px; }
+.draft-label386 {
+    display: block;
+    font-size: 11px;
+    color: var(--brown);
+    margin: 14px 0 6px;
+}
+#draftsView > .primary-button { margin-top: 4px; }
