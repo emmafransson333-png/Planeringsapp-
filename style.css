@@ -5658,3 +5658,53 @@ body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:
 .birthday-field381 {display: flex; flex-direction: column; gap: 7px; margin-top: 14px;}
 .birthday-fields381 select {min-width: 0;}
 .birthday-error381 {font-size: 12px; color: var(--dark);}
+
+
+/* 3.8.2 – gemensamma genvägar, direkt under flikarna */
+.tracker-add382 {
+    margin: 0 0 8px;
+    justify-content: flex-start;
+}
+
+/* 3.8.3 – diskret meny i sidhuvudet */
+.header-more383 {
+    position: relative;
+    flex-shrink: 0;
+}
+.header-menu383 {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    width: 168px;
+    max-width: calc(100vw - 24px);
+    background: var(--white);
+    color: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 20px rgba(62, 54, 48, 0.08);
+    padding: 3px 12px;
+    z-index: 120;
+}
+.header-menu383 .header-menu-option383 {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 7px 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--dark);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 400;
+}
+.header-menu383 .header-menu-option383:not([hidden]) + .header-menu-option383:not([hidden]) {
+    border-top: 1px solid var(--border);
+}
+.header-menu-option383 svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.4;
+    color: var(--brown);
+}

@@ -4586,27 +4586,8 @@ function renderHabits() {
     renderHabitProgress(items);
 
 
-    /* Lägg till ny vana */
-
-    $('habitExtraContent').replaceChildren(
-
-        btn(
-
-            '＋ Ny vana',
-
-            () => create({
-
-                habit: true,
-
-                ...preset('none')
-
-            }),
-
-            'quick-add-button full-width'
-
-        )
-
-    );
+    /* Statistik- och hanteringskort fylls på av senare rendersteg. */
+    $('habitExtraContent').replaceChildren();
 
 }
 
@@ -13632,5 +13613,52 @@ renderListDetail=function(){
         const id=listId;
         root.prepend(btn('+ Lägg till',()=>listAdd381(id),'list-add381'));
     }
+};
+render();
+
+
+/* 3.8.2 – samma diskreta lägg till-knapp på båda trackersidorna. */
+$('addHabit382').onclick = () => create({habit: true, ...preset('none')});
+$('addRoutine382').onclick = () => create({repeat: 'weekly', ...preset('none')});
+
+/* 3.8.3 – redigering och inställningar under tre prickar */
+const headerMenu383 = $('headerMenuPanel383');
+const headerToggle383 = $('headerMenuButton383');
+const headerMore383 = $('headerMore383');
+
+function closeHeaderMenu383(restoreFocus = false) {
+    headerMenu383.hidden = true;
+    headerToggle383.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && !headerMore383.hidden) headerToggle383.focus();
+}
+headerToggle383.onclick = () => {
+    if (!headerMenu383.hidden) {
+        closeHeaderMenu383();
+        return;
+    }
+    headerMenu383.hidden = false;
+    headerToggle383.setAttribute('aria-expanded', 'true');
+};
+
+headerMenu383.addEventListener('click', event => {
+    if (event.target.closest('.header-menu-option383')) closeHeaderMenu383();
+}, true);
+document.addEventListener('pointerdown', event => {
+    if (!headerMenu383.hidden && !headerMore383.contains(event.target)) closeHeaderMenu383();
+});
+document.addEventListener('focusin', event => {
+    if (!headerMenu383.hidden && !headerMore383.contains(event.target)) closeHeaderMenu383();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !headerMenu383.hidden) {
+        event.preventDefault();
+        closeHeaderMenu383(true);
+    }
+});
+const renderBefore383 = render;
+render = function () {
+    closeHeaderMenu383();
+    renderBefore383();
+    headerMore383.hidden = $('settingsButton').hidden && $('bulkEditButton').hidden;
 };
 render();

@@ -20,7 +20,7 @@
 
     <title>Min planering</title>
 
-    <link rel="stylesheet" href="./style.css?v=3.8.1">
+    <link rel="stylesheet" href="./style.css?v=3.8.3">
 </head>
 
 <body>
@@ -38,7 +38,7 @@
                 <i data-lucide="chevron-left"></i>
             </button>
 
-            <button id="settingsButton" class="icon-button" aria-label="Inställningar"><i data-lucide="settings"></i></button><h1 id="appTitle">Min planering</h1>
+            <h1 id="appTitle">Min planering</h1>
 
         </div>
 
@@ -50,11 +50,29 @@
                 <i data-lucide="list-checks"></i>
             </button>
 
-            <button id="bulkEditButton"
-                    class="icon-button"
-                    aria-label="Redigera uppgifter">
-                <i data-lucide="pencil"></i>
-            </button>
+            <div class="header-more383" id="headerMore383">
+                <button id="headerMenuButton383"
+                        class="icon-button"
+                        type="button"
+                        aria-label="Fler alternativ"
+                        aria-controls="headerMenuPanel383"
+                        aria-expanded="false">
+                    <i data-lucide="ellipsis"></i>
+                </button>
+
+                <div id="headerMenuPanel383" class="header-menu383" hidden>
+                    <button id="bulkEditButton" class="header-menu-option383"
+                            type="button" aria-label="Redigera uppgifter">
+                        <i data-lucide="pencil"></i>
+                        <span>Redigera</span>
+                    </button>
+                    <button id="settingsButton" class="header-menu-option383"
+                            type="button">
+                        <i data-lucide="settings"></i>
+                        <span>Inställningar</span>
+                    </button>
+                </div>
+            </div>
 
             <button id="globalAddButton"
                     class="add-button"
@@ -244,6 +262,10 @@
 
             </nav>
 
+            <div class="section-heading tracker-add382">
+                <button id="addHabit382" class="list-add381" type="button">+ Lägg till vana</button>
+            </div>
+
             <div id="habitNavigation"></div>
 
             <div id="habitFilters"></div>
@@ -279,6 +301,10 @@
                 </button>
 
             </nav>
+
+            <div class="section-heading tracker-add382">
+                <button id="addRoutine382" class="list-add381" type="button">+ Lägg till rutin</button>
+            </div>
 
             <div id="routineNavigation"></div>
 
@@ -416,7 +442,7 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js">
     </script>
 
-    <script src="./script.js?v=3.8.1"></script>
+    <script src="./script.js?v=3.8.3"></script>
 
 </body>
 
