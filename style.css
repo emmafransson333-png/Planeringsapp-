@@ -5608,3 +5608,53 @@ body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:
 .gift38-footer .editorial-link:last-child{font-size:10px;color:var(--muted);}
 .gift38-add{width:100%;min-height:40px;}
 .gift38-tabs{margin-top:6px;}
+
+/* 3.8.1 – rullningsbara popupfönster och direkta listknappar */
+#taskPopup {
+    min-height: 0;
+    max-height: 85vh;
+    max-height: min(85dvh, calc(100dvh - max(14px, env(safe-area-inset-top)) - max(14px, env(safe-area-inset-bottom))));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+#popupContent {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-bottom: 4px;
+}
+#popupFooter {flex: 0 0 auto; padding-top: 6px;}
+#popupFooter:empty {display: none;}
+#popupContent .icon-options {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+#popupContent .icon-options .icon-option {
+    min-width: 0;
+    min-height: 44px;
+    aspect-ratio: auto;
+    padding: 8px;
+}
+.list-add381 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--brown);
+    font-size: 13px;
+    text-align: left;
+    min-height: 40px;
+    padding: 5px 0;
+}
+.birthday-fields381 {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 10px;
+}
+.birthday-field381 {display: flex; flex-direction: column; gap: 7px; margin-top: 14px;}
+.birthday-fields381 select {min-width: 0;}
+.birthday-error381 {font-size: 12px; color: var(--dark);}

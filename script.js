@@ -2966,7 +2966,7 @@ function renderLists() {
 
 /* 37. INSTÄLLNINGSKNAPPAR */
 
-function settingToggle(
+function listSettingToggle(
     title,
     description,
     initial,
@@ -3308,7 +3308,7 @@ function editList(existing = null) {
 
             root.append(
 
-                settingToggle(
+                listSettingToggle(
 
                     'Underkategorier',
 
@@ -3327,7 +3327,7 @@ function editList(existing = null) {
 
                 ),
 
-                settingToggle(
+                listSettingToggle(
 
                     'Habit tracker',
 
@@ -3343,7 +3343,7 @@ function editList(existing = null) {
 
                 ),
 
-                settingToggle(
+                listSettingToggle(
 
                     'Återkommande rutiner',
 
@@ -3428,7 +3428,7 @@ function editList(existing = null) {
 
                 root.append(
 
-                    settingToggle(
+                    listSettingToggle(
 
                         'Dölj från startsidan',
 
@@ -13153,7 +13153,7 @@ function taskEntry37(p={}){let names=[],chosen=[],when=Object.hasOwn(p,'dateType
  function pickCategory(i,same){modal(same?'Välj gemensam kategori':names[i],()=>{const next=cat=>{if(same)return saveAll(names.map(()=>cat));chosen[i]=cat;if(i+1===names.length)saveAll(chosen);else pickCategory(i+1,false);};options([['Ingen kategori',()=>next('')],...data.lists.filter(l=>!l.hidden&&!['Födelsedagar','Julklappar'].includes(l.id)).map(l=>[l.name,()=>next(l.id)])]);},categories);}
  function saveAll(cats){closeModal();change(()=>names.forEach((text,i)=>tasks().push({id:uid(),text,category:cats[i]||'',group:p.group||'',...preset(when.dateType,when.startDate,when.endDate),time:'',comment:'',completed:false,rolloverCount:0,habit:false,repeat:false,logs:{},createdAt:today()})),names.length+' uppgifter sparade');}
  start();}
-create=function(p={}){if(p.habit||p.repeat||p.category==='Födelsedagar'||p.tripId)return originalCreate37(p);if(Object.keys(p).length)return taskEntry37(p);modal('Lägg till',()=>options([['Uppgift',()=>taskEntry37()],['Vana',()=>originalCreate37({habit:true})],['Rutin',()=>originalCreate37({repeat:'weekly'})],['Födelsedag',()=>originalCreate37({category:'Födelsedagar'})]]));};
+create=function(p={}){if(p.habit||p.repeat||p.category==='Födelsedagar'||p.tripId)return originalCreate37(p);if(Object.keys(p).length)return taskEntry37(p);modal('Lägg till',()=>options([['Uppgift',()=>taskEntry37()],['Vana',()=>originalCreate37({habit:true})],['Rutin',()=>originalCreate37({repeat:'weekly'})],['Födelsedag',()=>addBirthday381()]]));};
 openQuickPlanning=d=>taskEntry37(preset('day',d));openWeekPlanning=()=>taskEntry37(preset('week',...week(anchor)));
 const render37=render;render=function(){render37();$('bulkCompleteButton').hidden=true;if(page==='dashboard')$('bulkEditButton').hidden=false;const empty=$('dayEmptyState');if(!empty.hidden){empty.replaceChildren(el('p','empty37','Klart!'));}for(const e of $('dashboardView').querySelectorAll('.editorial-description'))if(e.textContent==='Klart!')e.classList.add('empty37');};
 $('bulkEditButton').onclick=()=>modal('Ändra',()=>options([['Redigera uppgifter',()=>bulk(false)],['Bocka av flera',()=>bulk(true)]]));
@@ -13507,6 +13507,11 @@ renderListDetail=function(){
         tabs.append(btn(title,()=>{birthdayTab38=id;render();},'view-tab'+(birthdayTab38===id?' active':'')));
     }
     $('listDetailHeader').prepend(tabs);
+    const section=$('listDetailHeader').querySelector('.section-heading');
+    const addAction=btn('+ Lägg till födelsedag',addBirthday381,'list-add381');
+    const label=section?.querySelector('.muted-text');
+    if(label)label.replaceWith(addAction);
+    else $('listDetailHeader').append(addAction);
     if(birthdayTab38==='gifts'){root.replaceChildren();birthdayGiftView38(root);return;}
     for(const t of giftPeople38('birthday').map(p=>p.task)){
         const r=Array.from(root.querySelectorAll('[data-id]')).find(e=>e.dataset.id===t.id);
@@ -13534,7 +13539,7 @@ create=function(p={}){
     if(page==='lists'&&listId==='Födelsedagar'&&!Object.keys(p).length){
         if(birthdayTab38==='gifts'){
             modal('Present till vem?',()=>options(giftPeople38('birthday').map(person=>[person.name,()=>giftEditor38('birthday',person)])));
-        }else createBefore38({category:'Födelsedagar'});
+        }else addBirthday381();
         return;
     }
     createBefore38(p);
@@ -13553,3 +13558,79 @@ if(!data.gifts38){
     try{localStorage.setItem('myTodoV2-before-v38',JSON.stringify(data));}catch(e){console.warn('Säkerhetskopia kunde inte sparas',e);}
 }
 ensureGifts38();save();render();
+
+/* 3.8.1 – direktregistrering i listor och komplett redigeringsdialog */
+function addBirthday381(){
+    modal('Lägg till födelsedag',()=>{
+        const root=$('popupContent');
+        const name=el('input');name.placeholder='Personens namn';name.maxLength=100;
+        name.setAttribute('aria-label','Personens namn');
+        root.append(name);
+        const fields=el('div','birthday-fields381');
+        const day=el('select'),mo=el('select');
+        day.setAttribute('aria-label','Dag');mo.setAttribute('aria-label','Månad');
+        const todayDate=parse(today());
+        for(let i=0;i<12;i++){
+            const o=el('option','',cap(new Intl.DateTimeFormat('sv-SE',{month:'long'}).format(new Date(2000,i,1))));
+            o.value=String(i);mo.append(o);
+        }
+        mo.value=String(todayDate.getMonth());
+        const dayBox=el('label','birthday-field381'),monthBox=el('label','birthday-field381');
+        dayBox.append(el('span','section-label','Dag'),day);
+        monthBox.append(el('span','section-label','Månad'),mo);
+        const year=el('input');year.type='number';year.inputMode='numeric';
+        year.min='1900';year.max=String(todayDate.getFullYear());year.step='1';
+        year.placeholder='Ex. 2001';year.setAttribute('aria-label','Födelseår (valfritt)');
+        const yearBox=el('label','birthday-field381');yearBox.append(el('span','section-label','Födelseår (valfritt)'),year);
+        function updateDays(){
+            const prev=Number(day.value)||todayDate.getDate();
+            const y=Number(year.value),validYear=Number.isInteger(y)&&y>=1900&&y<=todayDate.getFullYear();
+            const count=new Date(validYear?y:2000,Number(mo.value)+1,0).getDate();
+            day.replaceChildren();
+            for(let i=1;i<=count;i++){const o=el('option','',String(i));o.value=String(i);day.append(o);}
+            day.value=String(Math.min(prev,count));
+        }
+        mo.onchange=updateDays;year.onchange=updateDays;updateDays();
+        fields.append(dayBox,monthBox);root.append(fields,yearBox,
+            el('p','popup-subtitle','Födelsedagen upprepas automatiskt varje år.'));
+        const error=el('p','birthday-error381');error.hidden=true;error.setAttribute('role','alert');root.append(error);
+        const submit=()=>{
+            const text=name.value.trim(),birthYear=Number(year.value);
+            if(!text){error.textContent='Ange personens namn.';error.hidden=false;name.focus();return;}
+            if(year.value&&(!Number.isInteger(birthYear)||birthYear<1900||birthYear>todayDate.getFullYear())){
+                error.textContent='Ange ett giltigt födelseår.';error.hidden=false;year.focus();return;
+            }
+            const m=Number(mo.value),d=Number(day.value),ref=new Date(birthYear||2000,m,d);
+            if(ref.getMonth()!==m||ref.getDate()!==d){
+                error.textContent='Det här datumet finns inte under det valda året.';error.hidden=false;return;
+            }
+            const t=specialTask(text,'Födelsedagar','',{...preset('day',date(ref)),birthYear:birthYear||''});
+            closeModal();
+            birthdayTab38='dates';
+            change(()=>tasks().push(t),'Födelsedag sparad');
+        };
+        $('popupFooter').append(btn('Spara födelsedag',submit,'primary-button'));
+        name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit();}};
+    });
+}
+function listAdd381(id){
+    if(id===ALL_LIST){create({});return;}
+    modal('Lägg till',()=>options([
+        ['Uppgift',()=>create({category:id})],
+        ['Vana',()=>create({category:id,habit:true})],
+        ['Rutin',()=>create({category:id,repeat:'weekly'})]
+    ]));
+}
+const detailBefore381=renderListDetail;
+renderListDetail=function(){
+    detailBefore381();
+    const root=$('listDetailContent');
+    if(listId===ALL_LIST){
+        root.prepend(btn('+ Lägg till uppgift',()=>listAdd381(ALL_LIST),'list-add381'));
+    }else if(['Städning','Skönhet','Ekonomi'].includes(listId)){
+        // Always expose an add action even when the frequency tab is empty.
+        const id=listId;
+        root.prepend(btn('+ Lägg till',()=>listAdd381(id),'list-add381'));
+    }
+};
+render();
