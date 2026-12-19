@@ -5826,3 +5826,28 @@ body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:
     margin: 14px 0 6px;
 }
 #draftsView > .primary-button { margin-top: 4px; }
+
+/* 3.8.7 – avklarade rader behåller sin plats */
+#planningView .completed .task-name-button,
+#dashboardView .completed .task-name-button,
+.draft-row386.completed .task-name-button {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+#planningView .completed > .task-check,
+#planningView .completed > .week-check,
+#dashboardView .completed > .task-check,
+.draft-row386.completed > .week-check {
+    background: var(--brown);
+    border-color: var(--brown);
+    opacity: .73;
+}
+.draft-row386.completed .task-category { opacity: .7; }
+.draft-row386 .draft-select387 { border-radius: 2px !important; }
+.draft-select-all387 { min-height: 34px; margin: 0 0 7px; color: var(--brown); }
+.draft-history387 { margin: 8px auto; }
+#planningView .completed .task-name-button,
+#dashboardView .completed .task-name-button,
+.draft-row386.completed .task-name-button {
+    opacity: .63;
+}
