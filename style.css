@@ -6663,7 +6663,7 @@ html[data-mode4] .dashboard-body405>.local-plus4 {margin:0!important}
 }
 
 /* 4.0.6 – visually clearer spacing, single fine ring, release verification. */
-:root {--app-release406: "4.0.6"}
+:root {--app-release410: "4.1.0"}
 html[data-mode4] .view-tabs.slide-tabs405 .tab-indicator405 {
  height:2px;bottom:-1px;border-radius:2px;
 }
@@ -6702,4 +6702,130 @@ html[data-mode4] #dashboardView .dashboard-body405>.dashboard-birthday .task-nam
  html[data-mode4] #dashboardView .dashboard-grid {gap:12px 9px}
  html[data-mode4] #dashboardView .dashboard-grid>.editorial-card {padding:14px 9px!important;gap:10px!important}
  html[data-mode4] #dashboardView .dashboard-calendar .dashboard-month405 {letter-spacing:1px}
+}
+
+
+/* 4.0.7 – independently sized dashboard columns. No shared card heights. */
+html[data-mode4] #dashboardView .dashboard-grid.dashboard-masonry407 {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;align-items:start;grid-auto-rows:auto;
+}
+html[data-mode4] #dashboardView .dashboard-column407 {
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ min-width:0;gap:14px;
+}
+html[data-mode4] #dashboardView .dashboard-column407>.editorial-card {
+ display:flex;flex-direction:column;align-items:stretch;
+ flex:0 0 auto;min-width:0;min-height:0;height:auto;
+ margin:0;padding:13px 10px!important;gap:9px!important;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-body405 {
+ flex:0 0 auto;justify-content:flex-start;align-items:stretch;gap:7px;
+ min-width:0;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-todo401 .task-card {
+ min-height:32px!important;padding:4px 0!important;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-habit-line {min-height:27px}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-calendar .period-navigation {margin:0}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-calendar-grid {
+ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+ grid-template-rows:16px;grid-auto-rows:23px;gap:2px 1px;
+ align-items:center;justify-items:center;margin:0;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-calendar .dashboard-date {
+ width:100%;max-width:23px;height:auto;aspect-ratio:1;min-height:0;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-calendar .dashboard-date .dash-number4 {
+ width:89%;height:auto;aspect-ratio:1;max-width:23px;max-height:23px;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-body405>.dashboard-birthday {
+ justify-content:flex-start;align-items:center;gap:10px;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-body405>.dashboard-birthday .birthday-date {
+ min-width:29px;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-body405>.dashboard-birthday>div:last-child {
+ flex:1 1 auto;min-width:0;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .dashboard-body405>.dashboard-birthday .task-name-button {
+ text-align:left;overflow-wrap:anywhere;white-space:normal;
+}
+html[data-mode4] #dashboardView .dashboard-column407 .undated-panel4 .undated-rows4:empty {display:none}
+@media(max-width:375px) {
+ html[data-mode4] #dashboardView .dashboard-grid.dashboard-masonry407 {gap:9px}
+ html[data-mode4] #dashboardView .dashboard-column407 {gap:12px}
+ html[data-mode4] #dashboardView .dashboard-column407>.editorial-card {padding:12px 9px!important;gap:8px!important}
+}
+
+
+/* 4.1.0 – centered numeral inside the independent circle; shared view headings. */
+html[data-mode4] #dashboardView .dashboard-calendar .dash-number4,
+html[data-mode4] #monthView .month-day-number {
+ display:grid!important;place-items:center!important;text-align:center;
+ padding:0!important;line-height:1!important;
+}
+html[data-mode4] .calendar-digit409 {
+ display:block;text-align:center;line-height:1!important;
+ font-variant-numeric:lining-nums tabular-nums;
+ transform:translateY(.035em);
+}
+html[data-mode4] #dashboardView .dashboard-calendar .dash-number4 {aspect-ratio:1}
+html[data-mode4] #categoryGrid.grouped-lists409 {
+ display:flex!important;flex-direction:column;gap:17px;
+}
+html[data-mode4] .list-section409 {display:flex;flex-direction:column;gap:8px;min-width:0}
+html[data-mode4] .list-section-heading409 {display:flex;align-items:center;gap:9px}
+html[data-mode4] .list-section-heading409 h3 {
+ flex:0 1 auto;font:500 19px/1.2 var(--serif);margin:0;
+ color:var(--dark);letter-spacing:0;text-transform:none;
+}
+html[data-mode4] .list-section-heading409::after {content:"";flex:1;height:1px;background:var(--glass-edge4)}
+html[data-mode4] .list-section409 .editorial-list-grid {
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch;
+}
+html[data-mode4] .list-section409 .category-card {
+ min-height:67px;padding:11px 10px!important;
+ justify-content:center;align-items:flex-start;text-align:left;gap:4px;
+}
+html[data-mode4] .list-section409 .category-card .category-name {
+ font-size:19px!important;line-height:1.15;max-width:100%;
+ overflow-wrap:anywhere;white-space:normal;
+}
+html[data-mode4] .list-section409 .category-card .editorial-description {
+ font-size:10px!important;line-height:1.35;max-width:100%;margin:0;text-align:left;
+}
+html[data-mode4] .new-list409 {align-self:flex-start;margin:0!important;padding:4px 0!important;min-height:32px}
+html[data-mode4] .list-setting-heading409 {
+ font:500 17px/1.2 var(--serif);margin:10px 0 0;color:var(--dark);
+}
+
+
+/* Birthday banner: a single, small heading and an inline icon/name row. */
+html[data-mode4] #birthdayList .birthday-today409 {
+ display:flex;flex-direction:column;align-items:stretch;gap:6px;
+ padding:12px 13px!important;margin-bottom:12px;min-height:0;
+}
+html[data-mode4] #birthdayList .birthday-today-title409 {
+ margin:0;min-height:0;line-height:1.35;text-align:left;
+}
+html[data-mode4] #birthdayList .birthday-today-row409 {
+ display:flex;align-items:center;justify-content:flex-start;gap:8px;
+ min-width:0;min-height:26px;
+}
+html[data-mode4] #birthdayList .birthday-today-row409 .birthday-icon {
+ display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;
+}
+html[data-mode4] #birthdayList .birthday-today-row409 .birthday-icon svg {
+ width:19px;height:19px;stroke-width:1.5;
+}
+html[data-mode4] #birthdayList .birthday-today-row409 .task-name-button {
+ flex:0 1 auto;min-width:0;max-width:100%;margin:0;padding:0!important;
+ text-align:left;white-space:normal;
+}
+
+/* Age on the same row, calculated for the displayed birthday. */
+html[data-mode4] #birthdayList .birthday-today-age410 {
+ flex:0 0 auto;white-space:nowrap;color:var(--muted);
+ font-size:0.85em;font-weight:400;line-height:1.35;
 }
