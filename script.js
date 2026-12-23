@@ -921,15 +921,15 @@ function row(t, compact = false) {
     if (!compact) {
 
         const meta = (
-    page === 'planning' && view === 'day'
-        ? [list(t.category)?.name]
-        : [
-            list(t.category)?.name,
-            t.group,
-            page === 'lists'
-                ? label(t)
-                : ''
-        ]
+    page === 'lists' && listId !== ALL_LIST
+        ? (t.startDate ? [label(t)] : [])
+        : page === 'planning' && view === 'day'
+            ? [list(t.category)?.name]
+            : [
+                list(t.category)?.name,
+                t.group,
+                page === 'lists' && t.startDate ? label(t) : ''
+            ]
 ).filter(Boolean).join(' · ');
       
 
@@ -938,7 +938,7 @@ function row(t, compact = false) {
             c.append(
                 el(
                     'span',
-                    'task-category',
+                    page === 'lists' && listId !== ALL_LIST ? 'task-category list-date403' : 'task-category',
                     meta
                 )
             );
@@ -13127,7 +13127,7 @@ function editorialCard(title){const c=el('section','editorial-card');c.append(el
 function dashboardRender(){const root=$('dashboardView');root.replaceChildren();const grid=el('div','dashboard-grid');const cards={};const todo=editorialCard('Att göra');todo.append(el('p','editorial-description',full(dashboardDate)));const items=planningItems(dashboardDate,dashboardDate).filter(t=>matches(t,dashboardDate)&&!birthday(t));const ul=el('ul','task-list');items.filter(visible).forEach(t=>ul.append(row(t)));todo.append(ul);if(!items.filter(visible).length)todo.append(el('p','editorial-description','Klart!'));todo.append(btn('+ Lägg till',()=>create(preset('day',dashboardDate)),'editorial-link'));cards['Dagens uppgifter']=todo;
 const cal=editorialCard('Kalender');cal.classList.add('dashboard-calendar');const [a,b]=month(dashboardMonth);cal.append(nav(fmt(a,{month:'long'}),n=>{const d=parse(a);dashboardMonth=date(new Date(d.getFullYear(),d.getMonth()+n,1));dashboardRender();icons();}));cal.querySelector('.period-title').append(el('small','year37',String(parse(a).getFullYear())));const g=el('div','dashboard-calendar-grid');for(const d of ['M','T','O','T','F','L','S'])g.append(el('span','editorial-description',d));const all=planningItems(a,b);for(let d=week(a)[0];d<=week(b)[1];d=add(d,1)){const cell=btn(String(parse(d).getDate()),()=>{dashboardDate=d;dashboardMonth=d;dashboardRender();icons();},'dashboard-date');Object.assign(cell.dataset,{dropType:'day',start:d,end:d});if(d<a||d>b)cell.classList.add('outside');if(d===today())cell.classList.add('today');if(d===dashboardDate)cell.classList.add('chosen');if(all.some(t=>matches(t,d)))cell.classList.add('has-tasks');g.append(cell);}cal.append(g);cards['Månadskalender']=cal;
 const habits=editorialCard('Veckans vanor');habits.classList.add('dashboard-habits');const [wa,wb]=week(today());for(const t of tasks().filter(t=>t.habit&&!t.archived34&&!t.paused34)){const target=habitTarget(t,wa,wb);const n=dateArray(wa,wb).reduce((sum,d)=>sum+habitCount(t,d),0);const line=el('div','dashboard-habit-line');line.append(btn(t.text,()=>edit(t),'editorial-link'),el('span','',n+'/'+(target||'–')));const bar=el('div','dashboard-bar');const fill=el('span');fill.style.width=Math.min(100,target?100*n/target:0)+'%';bar.append(fill);habits.append(line,bar);}cards['Veckans vanor']=habits;
-const birthdays=editorialCard('Födelsedagar');const upcoming=[];for(const t of tasks().filter(birthday)){if(!t.startDate)continue;let d=today();for(let i=0;i<367;i++,d=add(d,1))if(d.slice(5)===t.startDate.slice(5)){upcoming.push({t,d});break;}}upcoming.sort((x,y)=>x.d.localeCompare(y.d)).slice(0,2).forEach(({t,d})=>{const line=el('div','dashboard-birthday');const day=el('div','birthday-date');day.append(el('strong','',String(parse(d).getDate())),el('small','',fmt(d,{month:'short'})));const info=el('div');info.append(btn(t.text,()=>edit(t),'editorial-link'),el('div','editorial-description',d===today()?'Idag':'Om '+diff(today(),d)+' dagar'));line.append(day,info);birthdays.append(line);});if(!upcoming.length)birthdays.append(el('p','editorial-description','Inga sparade födelsedagar'));cards.Födelsedagar=birthdays;
+const birthdays=editorialCard('Födelsedagar');const upcoming=[];for(const t of tasks().filter(birthday)){if(!t.startDate)continue;let d=today();for(let i=0;i<367;i++,d=add(d,1))if(d.slice(5)===t.startDate.slice(5)){upcoming.push({t,d});break;}}upcoming.sort((x,y)=>x.d.localeCompare(y.d)).slice(0,2).forEach(({t,d})=>{const line=el('div','dashboard-birthday');const day=el('div','birthday-date');day.append(el('strong','',String(parse(d).getDate())),el('small','',fmt(d,{month:'short'})));const info=el('div');info.append(btn(t.text,()=>edit(t),'editorial-link'),el('div','editorial-description',birthdayCountdown403(d)));line.append(day,info);birthdays.append(line);});if(!upcoming.length)birthdays.append(el('p','editorial-description','Inga sparade födelsedagar'));cards.Födelsedagar=birthdays;
 const quick=editorialCard('Snabbplanering');quick.append(btn('Planera idag',()=>openQuickPlanning(today()),'secondary-button'),btn('Planera imorgon',()=>openQuickPlanning(add(today(),1)),'secondary-button'));cards.Snabbplanering=quick;cards.Utkast=dashboardDraftCard386();for(const key of prefs().widgets)if(cards[key])grid.append(cards[key]);root.append(grid);}
 function settingSelect(root,label,key,values){const line=el('label','editorial-setting');line.append(el('span','',label));const select=el('select');for(const [value,name] of values.map(v=>Array.isArray(v)?v:[v,v])){const o=el('option','',name);o.value=value;select.append(o);}select.value=prefs()[key];select.onchange=()=>{prefs()[key]=select.value;save();applyEditorial();render();};line.append(select);root.append(line);}
 function settingToggle(root,label,key){const line=el('label','editorial-setting');line.append(el('span','',label));const input=el('input');input.type='checkbox';input.checked=!!prefs()[key];input.onchange=()=>{prefs()[key]=input.checked;save();applyEditorial();};line.append(input);root.append(line);}
@@ -14301,7 +14301,7 @@ function cycleSlots4(t,a,b){
     const n=Math.max(1,Math.min(366,Number(c.count)||1));
     const validStart=start<c.start?c.start:start;
     const logged=dateArray(validStart,end).flatMap(d=>Array(Math.min(n,habitCount(t,d))).fill(d)).slice(0,n);
-    const slots=Array.from({length:n},(_,i)=>({i,scheduled:t.plannedSlots?.[start+':'+i]}));
+    const slots=Array.from({length:n},(_,i)=>{const planned=t.plannedSlots?.[start+':'+i];return {i,scheduled:planned>=validStart&&planned<=end?planned:undefined};});
     if(c.days?.length&&['weekly','biweekly'].includes(type)){
      const dates=dateArray(validStart,end).filter(d=>c.days.includes(parse(d).getDay()));
      slots.forEach((s,i)=>{s.scheduled||=dates[i];});
@@ -14424,7 +14424,6 @@ dashboardRender=function(){
  cal.append(nav(fmt(a,{month:'long'}),n=>{const x=parse(a);dashboardMonth=date(new Date(x.getFullYear(),x.getMonth()+n,1));render();}));
  cal.querySelector('.period-title').append(el('small','year37',String(parse(a).getFullYear())));
  const cg=el('div','dashboard-calendar-grid');for(const day of ['M','T','O','T','F','L','S'])cg.append(el('span','editorial-description',day));
- const all=planningItems(week(a)[0],week(b)[1]);
  for(let s=week(a)[0];s<=week(b)[1];s=add(s,1)){
   const date4=s,cell=btn('',()=>{dashboardDate=date4;dashboardMonth=date4;render();},'dashboard-date');
   Object.assign(cell.dataset,{dropType:'day',start:s,end:s});
@@ -14432,12 +14431,12 @@ dashboardRender=function(){
   if(s<a||s>b)cell.classList.add('outside');
   if(s===today())cell.classList.add('today');
   if(s===d)cell.classList.add('chosen');
-  appendDayProgress385(cell,all,s);cg.append(cell);
+  cell.setAttribute('aria-label',full(s));cg.append(cell);
  }
  cal.append(cg);cards.set('Månadskalender',cal);
  const [wa,wb]=week(d);
  const habits=editorialCard('Veckans vanor');habits.classList.add('dashboard-habits401');
- const relevant=tasks().filter(t=>recurring4(t)&&active34(t)&&cycleStart4(t)<=wb&&['daily','weekly','biweekly','weekdays'].includes(cycleType4(t)));
+ const relevant=tasks().filter(t=>recurring4(t)&&active34(t)&&cycleStart4(t)<=d&&['daily','weekly','biweekly','weekdays'].includes(cycleType4(t)));
  for(const t of relevant){
   const p=cycleType4(t)==='biweekly'?cyclePeriod4('biweekly',d,cycleStart4(t)):[wa,wb];
   const target=t.cycle4?target4(t,...p,false):t.habit?habitTarget(t,...p):1;
@@ -14458,7 +14457,7 @@ dashboardRender=function(){
  const upcoming=tasks().filter(t=>birthday(t)&&t.startDate&&active34(t)).map(t=>({t,d:nextBirthday(t)})).filter(x=>diff(today(),x.d)<=prefs().birthdayDays4).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,2);
  for(const {t,d} of upcoming){
   const line=el('div','dashboard-birthday'),day=el('div','birthday-date');day.append(el('strong','',String(parse(d).getDate())),el('small','',fmt(d,{month:'short'}).replace('.','')));
-  const info=el('div');info.append(btn(t.text,()=>openBirthdayGifts38(t),'task-name-button'),el('div','editorial-description',d===today()?'Idag':'Om '+diff(today(),d)+' dagar'));
+  const info=el('div');info.append(btn(t.text,()=>openBirthdayGifts38(t),'task-name-button'),el('div','editorial-description',birthdayCountdown403(d)));
   line.append(day,info);birthdays.append(line);
  }
  if(upcoming.length||!prefs().hideEmpty4){if(!upcoming.length)birthdays.append(el('p','empty37','Inga kommande födelsedagar'));cards.set('Födelsedagar',birthdays);}
@@ -14643,10 +14642,13 @@ function dot4(t,d,key,done,disabled,fn,title=''){
 }
 function trackerCells4(t,type,ref=today()){
  const c=el('div','interval-cells4'),now=today(),start=cycleStart4(t),current=cyclePeriod4(type,ref,start)[0];
+ const inactive=()=>{const dash=el('span','interval-inactive404','–');dash.setAttribute('aria-label','Inget tillfälle i perioden');return dash;};
  const cell=(label,focus,buttons)=>{const a=el('div','interval-cell4'),h=el('span','interval-label4'+(focus?' current':'') ,label);const ds=el('div','interval-dots4');ds.append(...buttons);a.append(h,ds);c.append(a);};
  if(type==='daily'){
   for(const [i,d] of dateArray(...week(ref)).entries()){
-    const valid=d>=start&&d<=now&&(!(t.goal?.type==='weekdays')||(t.goal.days||[]).includes(parse(d).getDay()));
+    const planned=d>=start&&(!(t.goal?.type==='weekdays')||(t.goal.days||[]).includes(parse(d).getDay()))&&(!t.cycle4?.days?.length||t.cycle4.days.includes(parse(d).getDay()));
+    if(!planned){cell(['M','T','O','T','F','L','S'][i],false,[inactive()]);continue;}
+    const valid=d<=now;
     const done=t.habit||t.cycle4?habitCount(t,d)>0:isLogged(t,d);
     cell(['M','T','O','T','F','L','S'][i],d===now,[dot4(t,d,d,done,!valid,()=>t.habit||t.cycle4?change(()=>setHabitCount(t,d,done?0:1)):toggleLog(t,d))]);
   }
@@ -14664,10 +14666,11 @@ function trackerCells4(t,type,ref=today()){
  }
  for(const [a,b,label] of intervals){
   // Biweekly flexible tasks occupy a two-week period, with one active anchor week.
-  if(type==='biweekly'&&cyclePeriod4(type,a,start)[0]!==a){cell(label,a<=now&&b>=now,[]);continue;}
+  if(type==='biweekly'&&cyclePeriod4(type,a,start)[0]!==a){cell(label,a<=now&&b>=now,[inactive()]);continue;}
   const actualEnd=type==='biweekly'?add(a,13):b;
+  if(actualEnd<start){cell(label,false,[inactive()]);continue;}
   const target=t.cycle4?Number(t.cycle4.count)||1:t.habit?Number(t.goal?.count)||1:1;
-  const done=Math.min(target,count4(t,a,actualEnd));
+  const done=Math.min(target,count4(t,a<start?start:a,actualEnd));
   const buttons=[];
   for(let i=0;i<Math.min(target,6);i++){
    const filled=i<done,disabled=actualEnd<start||start>now||a>now||(!filled&&i>done);
@@ -14679,7 +14682,7 @@ function trackerCells4(t,type,ref=today()){
    },label+' · tillfälle '+(i+1)));
   }
   if(target>6)buttons.push(btn('…',()=>trackerDetail4(t),'editorial-link'));
-  cell(label,a<=now&&b>=now,buttons);
+  cell(label,a<=now&&b>=now&&start<=now,buttons);
  }
  return c;
 }
@@ -14690,7 +14693,13 @@ function habitOverview4(root,items,category=''){
    if(!filtered.length)continue;
    const card=editorialCard(title);
    for(const t of filtered){
-    const r=el('div','habit-row4');r.append(btn(t.text,()=>trackerDetail4(t),'habit-title4'),trackerCells4(t,type));card.append(r);
+    const r=el('div','habit-row4'),name=el('div','habit-name404');
+    name.append(btn(t.text,()=>trackerDetail4(t),'habit-title4'));
+    if(cycleStart4(t)>today()){
+     r.classList.add('upcoming404');
+     name.append(el('small','habit-start404','Start '+fmt(cycleStart4(t),{day:'numeric',month:'short',...(cycleStart4(t).slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})}).replace('.','')));
+    }
+    r.append(name,trackerCells4(t,type));card.append(r);
    }
    root.append(card);
  }
@@ -14701,6 +14710,54 @@ function habitOverview4(root,items,category=''){
 let statistics4=false,statsRange4='week',statsDate4=today();
 function statsPeriod4(d){return statsRange4==='week'?week(d):statsRange4==='month'?month(d):year(d);}
 function statsTitle4(a){return statsRange4==='week'?'Vecka '+isoWeekNumber(a):statsRange4==='month'?fmt(a,{month:'long',year:'numeric'}):a.slice(0,4);}
+// Each goal occurrence belongs to exactly one chart date, even in a cycle spanning multiple buckets.
+function chartBuckets404(items,ranges){
+ const result=ranges.map(()=>({done:0,total:0}));
+ if(!ranges.length)return result;
+ const a=ranges[0][0],b=ranges[ranges.length-1][1],now=today();
+ const addSlot=(d,done)=>{const i=ranges.findIndex(([s,e])=>d>=s&&d<=e);if(i>=0){result[i].total++;if(done)result[i].done++;}};
+ for(const t of items){
+  const first=cycleStart4(t),type=cycleType4(t);
+  if(first>b)continue;
+  if(!t.cycle4&&!t.habit){
+   // Older routines have a period-key log rather than a registration timestamp.
+   for(const p of routinePeriods(t,a,b)){
+    if(p.end<first)continue;
+    let d=p.end;
+    if(t.repeatMode==='fixed'){
+     const base=parse(t.repeatStart||t.startDate||first);
+     if(['weekly','biweekly'].includes(type))d=add(p.start,(base.getDay()+6)%7);
+     else if(type!=='daily'&&type!=='custom'){
+      const m=parse(p.start),dateInMonth=Math.min(base.getDate(),new Date(m.getFullYear(),m.getMonth()+1,0).getDate());
+      d=date(new Date(m.getFullYear(),m.getMonth(),dateInMonth));
+     }else d=p.start;
+    }
+    if(d>=first)addSlot(d,isLogged(t,p.key)&&p.start<=now);
+   }
+   continue;
+  }
+  if(!Object.hasOwn(freqNames4,type))continue;
+  const count=type==='daily'&&!t.cycle4?1:Math.max(1,Math.min(366,Math.floor(Number(t.cycle4?.count||t.goal?.count)||1)));
+  for(let start=cyclePeriod4(type,a,first)[0],guard=0;start<=b&&guard++<4000;){
+   const end=cyclePeriod4(type,start,first)[1],validStart=start<first?first:start;
+   const days=t.cycle4?.days||(t.goal?.type==='weekdays'?t.goal.days:[]);
+   if(end>=first&&!(type==='daily'&&days?.length&&!days.includes(parse(start).getDay()))){
+    const fixed=days?.length&&['weekly','biweekly'].includes(type)?dateArray(validStart,end).filter(d=>days.includes(parse(d).getDay())):[];
+    const slots=Array.from({length:count},(_,i)=>{
+     const planned=t.plannedSlots?.[start+':'+i];
+     return {scheduled:planned>=validStart&&planned<=end?planned:type==='daily'?start:fixed[i]};
+    });
+    const logs=Object.keys(t.logs||{}).filter(d=>d>=validStart&&d<=end&&d<=now).sort().flatMap(d=>Array(Math.min(count,habitCount(t,d))).fill(d)).slice(0,count);
+    for(const slot of slots){const ix=logs.indexOf(slot.scheduled);if(ix>=0)slot.logged=logs.splice(ix,1)[0];}
+    for(const slot of slots.filter(x=>!x.logged&&!x.scheduled))slot.logged=logs.shift();
+    for(const slot of slots.filter(x=>!x.logged))slot.logged=logs.shift();
+    for(const slot of slots)addSlot(slot.logged||slot.scheduled||end,!!slot.logged);
+   }
+   start=add(end,1);
+  }
+ }
+ return result;
+}
 function statsPanel4(root,items,ref=statsDate4){
  const [a,b]=statsPeriod4(ref),prev=statsPeriod4(add(a,-1)),now=pct4(items,a,b),before=pct4(items,...prev);
  const summary=editorialCard('Måluppfyllelse');
@@ -14711,12 +14768,28 @@ function statsPanel4(root,items,ref=statsDate4){
  if(statsRange4==='week')ranges=dateArray(a,b).map((d,i)=>[d,d,['M','T','O','T','F','L','S'][i]]);
  else if(statsRange4==='month')for(let s=week(a)[0];s<=b;s=add(s,7))ranges.push([s<a?a:s,add(s,6)>b?b:add(s,6),'V'+isoWeekNumber(s)]);
  else for(let m=0;m<12;m++){const d=date(new Date(parse(a).getFullYear(),m,1));ranges.push([...month(d),fmt(d,{month:'short'}).replace('.','')]);}
- // Count registrations in buckets (daily bars don't imply daily targets for flexible habits).
- const values=ranges.map(([s,e])=>items.reduce((sum,t)=>sum+count4(t,s,e),0)),max=Math.max(1,...values);
- ranges.forEach((v,i)=>{const cell=el('div','stats-bar4'),track=el('div','stats-bar-track4'),fill=el('span');fill.style.height=values[i]/max*100+'%';track.append(fill);cell.append(el('small','',String(values[i])),track,el('small','',v[2]));g.append(cell);});
- bars.querySelector('h3').textContent='Registreringar över tid';bars.append(g);root.append(bars);
+ // A full bar means all applicable goal occurrences for its bucket are complete.
+ const values=chartBuckets404(items,ranges);
+ g.classList.toggle('stats-year404',statsRange4==='year');
+ ranges.forEach((v,i)=>{
+  const {done,total}=values[i],cell=el('div','stats-bar4'),track=el('div','stats-bar-track4'),fill=el('span');
+  const percent=total?Math.round(done/total*100):0;
+  cell.classList.toggle('no-goal404',!total);
+  cell.classList.toggle('future-bar404',v[0]>today());
+  cell.setAttribute('aria-label',v[2]+': '+done+' av '+total+' tillfällen');
+  cell.setAttribute('title',done+' av '+total+' tillfällen');
+  fill.style.height=(total?100*done/total:0)+'%';track.append(fill);
+  cell.append(el('small','stats-count404',total?(statsRange4==='year'?percent+'%':done+'/'+total):'–'),track,el('small','',v[2]));g.append(cell);
+ });
+ bars.querySelector('h3').textContent='Registreringar över tid';
+ bars.append(g,el('p','editorial-description stats-note404','Full stapel = uppnått mål. Flexibla tillfällen utan planerad dag räknas vid periodens slut.'));root.append(bars);
  const per=editorialCard('Per vana');
- for(const t of items){const data=pct4([t],a,b),line=el('div','stats-habit4');line.append(btn(t.text,()=>trackerDetail4(t),'task-name-button'),el('span','',data.total?data.pct+'%':'–'));per.append(line,progressBar4(data.done,data.total));}
+ const ranked=items.map(t=>({t,data:pct4([t],a,b)})).sort((x,y)=>(y.data.total?y.data.pct:-1)-(x.data.total?x.data.pct:-1));
+ for(const {t,data} of ranked){
+  const line=el('div','stats-habit4');
+  line.append(btn(t.text,()=>trackerDetail4(t),'task-name-button'),el('span','',data.total?data.pct+'%':cycleStart4(t)>today()?'Ej startad':'–'));
+  per.append(line,progressBar4(data.done,data.total));
+ }
  root.append(per);
 }
 function trackerDetail4(t){
@@ -14724,6 +14797,7 @@ function trackerDetail4(t){
  const open=()=>modal(t.text,()=>{
   const root=$('popupContent');
   root.append(el('p','editorial-description',freqNames4[cycleType4(t)]),currentProgress4([t]),trackerCells4(t,cycleType4(t)));
+  if(cycleStart4(t)>today()){root.append(el('p','editorial-description','Start '+full(cycleStart4(t))));$('popupFooter').append(btn('Redigera vana',()=>edit(t),'secondary-button'));return;}
   const d=el('input');d.type='date';d.max=today();d.min=cycleStart4(t);d.value=today();
   root.append(el('h3','editorial-label','Historik'),d);
   const log=btn('Registrera',()=>{if(d.value&&d.value<=today()&&d.value>=cycleStart4(t)){const [a,b]=cyclePeriod4(cycleType4(t),d.value,cycleStart4(t));if(count4(t,a,b)>=Number(t.cycle4.count)){alert('Målet för perioden är redan registrerat.');return;}change(()=>setHabitCount(t,d.value,habitCount(t,d.value)+1));closeModal();open();}},'secondary-button');
@@ -14915,13 +14989,30 @@ function newGiftPerson4(){
   const input=specialField($('popupContent'),'Namn');$('popupFooter').append(btn('Spara',()=>{if(!input.value.trim())return;closeModal();change(()=>{const p={id:uid(),name:input.value.trim()};data.giftOnly4.push(p);openGifts38.add(giftKey38('birthday',p.id));});},'primary-button'));input.focus();
  })]]));
 }
-function giftPersonCard4(person){
+function birthdayCountdown403(d){
+ const days=diff(today(),d);
+ return days===0?'Idag':days===1?'Imorgon':'Om '+days+' dagar';
+}
+function birthdayAge403(task,d){
+ return task?.birthYear ? parse(d).getFullYear()-Number(task.birthYear) : null;
+}
+function giftPersonCard4(person,grouped=false){
  const items=gifts38('birthday',person.id),key=giftKey38('birthday',person.id),open=openGifts38.has(key);
- const c=el('section','editorial-card gift38');
- const h=btn('',()=>{open?openGifts38.delete(key):openGifts38.add(key);render();},'gift38-header');h.setAttribute('aria-expanded',String(open));
- const label=el('span','gift38-name',person.name);
- if(person.task?.startDate){const d=nextBirthday(person.task),age=person.task.birthYear?parse(d).getFullYear()-Number(person.task.birthYear):null;label.append(el('small','',fmt(d,{day:'numeric',month:'long'})+(age!==null?' · '+age+' år':'')));}
- h.append(label,icon(open?'chevron-up':'chevron-down'));c.append(h);
+ const c=el(grouped?'div':'section',grouped?'birthday-person403 gift38':'editorial-card gift38');
+ const h=btn('',()=>{open?openGifts38.delete(key):openGifts38.add(key);render();},'gift38-header'+(grouped?' birthday-person-head403':''));
+ h.setAttribute('aria-expanded',String(open));
+ const d=person.task?.startDate?nextBirthday(person.task):null,age=d?birthdayAge403(person.task,d):null;
+ if(grouped){
+  const day=el('span','birthday-person-day403',d?String(parse(d).getDate()):'');
+  day.setAttribute('aria-hidden','true');
+  h.append(day,el('span','birthday-person-name403',person.name),el('span','birthday-person-age403',age!==null?age+' år':''),icon(open?'chevron-up':'chevron-down'));
+  h.setAttribute('aria-label',[person.name,d?fmt(d,{day:'numeric',month:'long'}):'',age!==null?'fyller '+age+' år':'','Presenter'].filter(Boolean).join(', '));
+ }else{
+  const label=el('span','gift38-name',person.name);
+  if(d)label.append(el('small','',fmt(d,{day:'numeric',month:'long'})+(age!==null?' · '+age+' år':'')));
+  h.append(label,icon(open?'chevron-up':'chevron-down'));
+ }
+ c.append(h);
  if(open){
   c.append(el('h4','editorial-label','Presenter'));
   for(const gift of items){
@@ -14939,22 +15030,41 @@ giftPurchase38=function(kind,person,gift){
  if(existing){edit(existing);return;}
  dates4('När ska presenten köpas?',when=>{closeModal();change(()=>{const t=specialTask('Köp '+gift.text+' till '+person.name,'Inköp','',when);t.completed=gift.completed;gift.purchaseId=t.id;tasks().push(t);});});
 };
-openBirthdayGifts38=function(t){openGifts38.add(giftKey38('birthday',t.id));openList('Födelsedagar');};
+openBirthdayGifts38=function(t){openGifts38.add(giftKey38('birthday',t.id));activeListTab4.set('Födelsedagar','people');openList('Födelsedagar');};
 function peopleView4(root,purchases=false){
  root.append(btn(purchases?'+ Lägg till person':'+ Lägg till födelsedag',purchases?newGiftPerson4:addBirthday381,'list-add381'));
- if(!purchases){
-  const now=people4().filter(p=>p.task?.startDate).sort((a,b)=>nextBirthday(a.task).localeCompare(nextBirthday(b.task)))[0];
-  if(now){const d=nextBirthday(now.task),c=editorialCard('Nästa födelsedag');c.append(btn(now.name,()=>openBirthdayGifts38(now.task),'editorial-link'),el('p','editorial-description',d===today()?'Idag':'Om '+diff(today(),d)+' dagar'));root.append(c);}
+ const people=people4();
+ if(purchases){
+  for(const p of people)root.append(giftPersonCard4(p));
+  return;
  }
- let people=people4();
- if(!purchases)people=people.sort((a,b)=>(a.task?.startDate?.slice(5)||'99').localeCompare(b.task?.startDate?.slice(5)||'99'));
- let last='';
- for(const p of people){
-  const key=p.task?.startDate?fmt(p.task.startDate,{month:'long'}):'Personer';
-  if(!purchases&&key!==last){root.append(el('h3','section-label',key));last=key;}
-  root.append(giftPersonCard4(p));
+ const next=people.filter(p=>p.task?.startDate).sort((a,b)=>nextBirthday(a.task).localeCompare(nextBirthday(b.task)))[0];
+ if(next){
+  const d=nextBirthday(next.task),age=birthdayAge403(next.task,d),c=editorialCard('Nästa födelsedag');
+  c.classList.add('birthday-next403');
+  const line=btn('',()=>openBirthdayGifts38(next.task),'birthday-next-row403');
+  const day=el('span','birthday-next-date403');
+  day.append(el('strong','',String(parse(d).getDate())),el('small','',fmt(d,{month:'short'}).replace('.','')));
+  const info=el('span','birthday-next-info403');
+  info.append(el('span','birthday-next-name403',next.name),el('small','',birthdayCountdown403(d)+(age!==null?' · Fyller '+age+' år':'')));
+  line.append(day,info,icon('chevron-right'));c.append(line);root.append(c);
  }
- if(!purchases)root.append(btn('+ Lägg till person utan datum',newGiftPerson4,'list-add381'));
+ // Keep the familiar January–December order. Only populated months get a section.
+ const groups=new Map();
+ for(const p of people.slice().sort((a,b)=>(a.task?.startDate?.slice(5)||'99').localeCompare(b.task?.startDate?.slice(5)||'99'))){
+  const key=p.task?.startDate?.slice(5,7)||'99';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(p);
+ }
+ for(const [key,entries] of groups){
+  const section=el('section','birthday-month403');
+  section.append(el('h3','birthday-month-title403',key==='99'?'Utan födelsedatum':fmt('2000-'+key+'-01',{month:'long'})));
+  const card=el('div','editorial-card birthday-month-card403');
+  for(const person of entries)card.append(giftPersonCard4(person,true));
+  section.append(card);root.append(section);
+ }
+ if(!people.length)root.append(el('p','empty37','Inga födelsedagar ännu'));
+ root.append(btn('+ Lägg till person utan datum',newGiftPerson4,'list-add381'));
 }
 function listViewEditor4(existing=null){
  const l=existing||{id:uid(),name:'',groups:[],color:'#817569',icon:'list',views4:[{type:'todo',name:'Att göra'}]};
@@ -15025,10 +15135,6 @@ function settingsBool4(root,label,key){
 }
 function settingsAppearance4(root){
  const p=prefs(),a=p.appearance4;
- const preview=el('div','appearance-preview4');
- const todo=editorialCard('Att göra');todo.append(el('p','editorial-description','Din planering'),el('p','','○  Handla'),el('p','','○  Gym'));
- const cal=el('div','editorial-card dashboard-calendar');cal.append(el('h3','preview-month4',fmt(today(),{month:'long'})));
- const nums=el('div','preview-numbers4');for(let i=1;i<=28;i++)nums.append(el('span','',String(i)));cal.append(nums);preview.append(todo,cal);root.append(preview);
  const section=editorialCard('Färgtema'),grid=el('div','editorial-list-grid');
  for(const [id,colors] of Object.entries(themes4)){
   const name=({'Soft Taupe':'Taupe',Monochrome:'Svartvit',Lavender:'Lavendel',Sage:'Salvia',Slate:'Blågrå'})[id]||id;
@@ -15086,10 +15192,10 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.2 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.4 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
  }]];
  if(settingsSection4){
-  const section=sections.find(x=>x[0]===settingsSection4);if(section){const h=btn('‹ Inställningar',()=>{settingsSection4='';render();},'editorial-link');root.append(h);section[2](root);return;}
+  const section=sections.find(x=>x[0]===settingsSection4);if(section){section[2](root);return;}
  }
  const c=editorialCard('');c.querySelector('h3').remove();
  for(const [title,symbol] of sections){
@@ -15135,7 +15241,7 @@ render=function(){
  header.classList.toggle('undated-header401',drafting);
  if(page==='settings')$('appTitle').textContent=settingsSection4||'Inställningar';
  $('settingsButton').hidden=page==='settings';headerMore383.hidden=page!=='dashboard';
- if(page==='settings'){$('pageBackButton').hidden=false;$('pageBackButton').onclick=()=>{if(settingsSection4){settingsSection4='';render();}else navigateTo('dashboard');};}
+ if(page==='settings'){$('pageBackButton').hidden=false;$('pageBackButton').onclick=()=>{if(settingsSection4){settingsSection4='';render();window.scrollTo(0,0);}else navigateTo('dashboard');};}
  else $('pageBackButton').onclick=()=>{listId=null;filter='';render();};
  if(page==='planning'&&!drafting&&search){
    // Move the search into the tab row, outside the three equal-width tabs.
