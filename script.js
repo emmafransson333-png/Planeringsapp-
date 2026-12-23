@@ -15198,7 +15198,13 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.5 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.6 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
+  if(typeof getComputedStyle==='function'){
+   const html=document.documentElement.dataset.release406||'äldre',css=getComputedStyle(document.documentElement).getPropertyValue('--app-release406').trim().replace(/["']/g,'')||'äldre';
+   const same=html==='4.0.6'&&css==='4.0.6';
+   c.append(el('p','editorial-description version-check406',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.0.6). Uppdatera sidan eller kontrollera filerna på GitHub.'));
+  }
+  r.append(c);
  }]];
  if(settingsSection4){
   const section=sections.find(x=>x[0]===settingsSection4);if(section){section[2](root);return;}
@@ -15306,16 +15312,18 @@ function syncTabStrips405(previous=new Map()){
   seen.set(group,i+1);const key=group+'|'+i;n.dataset.slideKey405=key;
   let line=n.querySelector('.tab-indicator405');
   if(!line){line=el('span','tab-indicator405');line.setAttribute('aria-hidden','true');n.append(line);}
-  line.getAnimations?.().forEach(a=>a.cancel());
   n.classList.add('slide-tabs405');
   const r=selected.getBoundingClientRect(),base=n.getBoundingClientRect();
-  const next={left:r.left-base.left,width:r.width};
-  line.style.transform='translateX('+next.left+'px)';
-  line.style.width=next.width+'px';
-  const from=previous.get(key);
-  if(motion&&from&&line.animate&&(Math.abs(from.left-next.left)>.5||Math.abs(from.width-next.width)>.5)){
-   line.animate([{transform:'translateX('+from.left+'px)',width:from.width+'px'},{transform:line.style.transform,width:line.style.width}],{duration:260,easing:'cubic-bezier(.22,.75,.22,1)'});
+  const next={left:r.left-base.left,width:r.width},from=previous.get(key);
+  const position=p=>{line.style.transform='translateX('+p.left+'px)';line.style.width=p.width+'px';};
+  // Set the old visible position even if a list/statistics render recreated the tab strip.
+  // Flush layout before enabling CSS transitions; Safari otherwise coalesces both positions.
+  line.style.transition='none';
+  if(motion&&from&&(Math.abs(from.left-next.left)>.5||Math.abs(from.width-next.width)>.5)){
+   position(from);line.getBoundingClientRect();
+   line.style.transition='transform 380ms cubic-bezier(.22,.7,.2,1), width 380ms cubic-bezier(.22,.7,.2,1)';
   }
+  position(next);
  }
 }
 const render405=render;
