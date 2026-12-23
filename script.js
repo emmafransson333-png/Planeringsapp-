@@ -15086,7 +15086,7 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.1 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.2 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
  }]];
  if(settingsSection4){
   const section=sections.find(x=>x[0]===settingsSection4);if(section){const h=btn('‹ Inställningar',()=>{settingsSection4='';render();},'editorial-link');root.append(h);section[2](root);return;}
