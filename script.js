@@ -14422,7 +14422,7 @@ dashboardRender=function(){
  todo.append(localPlus4(()=>taskEntry4(preset('day',d))));cards.set('Dagens uppgifter',todo);
  const cal=el('section','editorial-card dashboard-calendar'),[a,b]=month(dashboardMonth);
  cal.append(nav(fmt(a,{month:'long'}),n=>{const x=parse(a);dashboardMonth=date(new Date(x.getFullYear(),x.getMonth()+n,1));render();}));
- cal.querySelector('.period-title').append(el('small','year37',String(parse(a).getFullYear())));
+ cal.querySelector('.period-title').replaceChildren(el('span','dashboard-month405',fmt(a,{month:'long'})),el('small','year37',String(parse(a).getFullYear())));
  const cg=el('div','dashboard-calendar-grid');for(const day of ['M','T','O','T','F','L','S'])cg.append(el('span','editorial-description',day));
  for(let s=week(a)[0];s<=week(b)[1];s=add(s,1)){
   const date4=s,cell=btn('',()=>{dashboardDate=date4;dashboardMonth=date4;render();},'dashboard-date');
@@ -14465,7 +14465,13 @@ dashboardRender=function(){
   const items=liveUndated4().filter(t=>purchase4(t)===buy);
   if(liveUndated4().length||!prefs().hideEmpty4){const c=undatedCard4(buy,items);c.querySelector('h3').textContent=buy?'Inköp · utan datum':'Att göra · utan datum';cards.set(key,c);}
  }
- for(const key of prefs().widgets4)if(cards.has(key))grid.append(cards.get(key));
+ for(const key of prefs().widgets4)if(cards.has(key)){
+  const card=cards.get(key),body=el('div','dashboard-body405');
+  // Keep the title (and the date under today's title) at the top. Center the body.
+  const headerCount=key==='Dagens uppgifter'?2:1;
+  for(const node of Array.from(card.children).slice(headerCount))body.append(node);
+  card.append(body);grid.append(card);
+ }
  root.replaceChildren(grid);icons();
 };
 /* Registration: one question per popup; the list category determines a purchase. */
@@ -15192,7 +15198,7 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.4 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.0.5 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));r.append(c);
  }]];
  if(settingsSection4){
   const section=sections.find(x=>x[0]===settingsSection4);if(section){section[2](root);return;}
@@ -15272,3 +15278,50 @@ function fitPopup401() {
 window.visualViewport?.addEventListener('resize',fitPopup401,{passive:true});
 window.visualViewport?.addEventListener('scroll',fitPopup401,{passive:true});
 fitPopup401();
+
+
+// 4.0.5 – sliding tab underline, including list and statistics tabs rebuilt on render.
+function visibleTabStrips405(){
+ return Array.from(document.querySelectorAll('.view-tabs')).filter(n=>!n.hidden&&n.getBoundingClientRect?.().width>0);
+}
+function tabSnapshot405(){
+ const result=new Map();
+ for(const n of visibleTabStrips405()){
+  const line=n.querySelector('.tab-indicator405');
+  if(!line||!n.dataset.slideKey405)continue;
+  const r=line.getBoundingClientRect(),base=n.getBoundingClientRect();
+  result.set(n.dataset.slideKey405,{left:r.left-base.left,width:r.width});
+ }
+ return result;
+}
+function syncTabStrips405(previous=new Map()){
+ const scope=page==='lists'?'lists:'+String(listId||'home'):page;
+ const seen=new Map();
+ const motion=prefs().animations!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const n of visibleTabStrips405()){
+  const tabs=Array.from(n.children).filter(b=>b.classList.contains('view-tab')&&!b.hidden&&b.getBoundingClientRect().width>0);
+  const selected=tabs.find(b=>b.classList.contains('active'));
+  if(tabs.length<2||!selected){n.classList.remove('slide-tabs405');n.querySelector('.tab-indicator405')?.remove();continue;}
+  const group=scope+'|'+tabs.map(b=>b.textContent.trim()).join('|'),i=seen.get(group)||0;
+  seen.set(group,i+1);const key=group+'|'+i;n.dataset.slideKey405=key;
+  let line=n.querySelector('.tab-indicator405');
+  if(!line){line=el('span','tab-indicator405');line.setAttribute('aria-hidden','true');n.append(line);}
+  line.getAnimations?.().forEach(a=>a.cancel());
+  n.classList.add('slide-tabs405');
+  const r=selected.getBoundingClientRect(),base=n.getBoundingClientRect();
+  const next={left:r.left-base.left,width:r.width};
+  line.style.transform='translateX('+next.left+'px)';
+  line.style.width=next.width+'px';
+  const from=previous.get(key);
+  if(motion&&from&&line.animate&&(Math.abs(from.left-next.left)>.5||Math.abs(from.width-next.width)>.5)){
+   line.animate([{transform:'translateX('+from.left+'px)',width:from.width+'px'},{transform:line.style.transform,width:line.style.width}],{duration:260,easing:'cubic-bezier(.22,.75,.22,1)'});
+  }
+ }
+}
+const render405=render;
+render=function(){
+ const before=tabSnapshot405();
+ render405();syncTabStrips405(before);
+};
+window.addEventListener('resize',()=>syncTabStrips405(),{passive:true});
+syncTabStrips405();
