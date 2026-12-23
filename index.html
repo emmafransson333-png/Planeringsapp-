@@ -20,7 +20,7 @@
 
     <title>Min planering</title>
 
-    <link rel="stylesheet" href="./style.css?v=3.8.7">
+    <link rel="stylesheet" href="./style.css?v=4.0">
 </head>
 
 <body>
@@ -113,8 +113,8 @@
                     Månad
                 </button>
 
-                <button class="view-tab" id="draftsTab">
-                    Utkast
+                <button class="view-tab" id="draftsTab" hidden>
+                    Utan datum
                 </button>
 
             </nav>
@@ -354,6 +354,10 @@
 
         </button>
 
+        <button id="routinesNav" class="bottom-tab" aria-label="Utan datum">
+            <i data-lucide="inbox"></i><span>Utan datum</span>
+        </button>
+
         <button id="listsNav"
                 class="bottom-tab">
 
@@ -372,14 +376,7 @@
 
         </button>
 
-        <button id="routinesNav"
-                class="bottom-tab">
 
-            <i data-lucide="repeat"></i>
-
-            <span>Rutiner</span>
-
-        </button>
 
     </nav>
 
@@ -450,7 +447,7 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js">
     </script>
 
-    <script src="./script.js?v=3.8.7"></script>
+    <script src="./script.js?v=4.0"></script>
 
 </body>
 

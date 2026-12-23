@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600&family=Jost&family=Bodoni+Moda&family=DM+Sans&family=Inter&display=swap');
 
 /* ========================================
@@ -5851,3 +5852,182 @@ body{font-family:var(--body-font,Arial,sans-serif);color:var(--dark);background:
 .draft-row386.completed .task-name-button {
     opacity: .63;
 }
+
+/* VERSION 4.0 — translucent, low-contrast surfaces with high-legibility text */
+
+html[data-mode4] { color:var(--dark); background-color:var(--background); }
+html[data-mode4] body {
+ background:transparent!important;color:var(--dark)!important;font-family:var(--body-font)!important;
+ min-height:100dvh;max-width:500px; padding: max(14px,env(safe-area-inset-top)) 12px calc(105px + env(safe-area-inset-bottom));
+}
+html[data-background4=gradient] {
+ background:radial-gradient(ellipse at 2% 5%,var(--glow4) 0%,transparent 53%),
+ radial-gradient(ellipse at 92% 70%,color-mix(in srgb,var(--shadow4) 23%,transparent),transparent 65%),var(--background);
+ background-attachment:fixed;
+}
+html[data-mode4=dark][data-background4=gradient]{background:radial-gradient(ellipse at 0% 12%,color-mix(in srgb,var(--glow4) 63%,transparent),transparent 63%),radial-gradient(ellipse at 100% 80%,var(--shadow4),transparent 75%),var(--background);background-attachment:fixed}
+html[data-mode4] button,html[data-mode4] input,html[data-mode4] select,html[data-mode4] textarea {font-family:var(--body-font)}
+html[data-mode4] .app-header {background:transparent!important;margin-bottom:12px;min-height:44px}
+html[data-mode4] .app-header h1 {font-family:var(--serif)!important;font-size:26px;letter-spacing:1.9px;font-weight:500;line-height:1.15;color:var(--dark)!important;text-transform:none}
+html[data-mode4] .app-header.planning-header4 {display:none!important}
+html[data-mode4] .icon-button,html[data-mode4] .day-arrow,html[data-mode4] .period-navigation button,html[data-mode4] .week-add,html[data-mode4] .group-add {background:transparent!important;color:var(--dark)!important;box-shadow:none!important}
+html[data-mode4] .bottom-navigation {
+ position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:476px;
+ bottom:max(10px,env(safe-area-inset-bottom));display:flex!important;gap:2px; padding:5px!important;
+ background:var(--glass-panel4)!important;border:1px solid var(--glass-edge4)!important;border-radius:28px!important;
+ backdrop-filter:blur(24px) saturate(115%);-webkit-backdrop-filter:blur(24px) saturate(115%);
+ box-shadow:0 6px 24px rgba(35,25,20,.12)!important;overflow:hidden;
+}
+html[data-mode4] .bottom-tab {color:var(--muted)!important;background:transparent!important;border-radius:22px;min-height:51px;gap:4px;padding:4px 2px!important;font-size:10px!important;white-space:nowrap;letter-spacing:0}
+html[data-mode4] .bottom-tab.active{color:var(--dark)!important;background:var(--glass-alt4)!important;font-weight:500}
+html[data-mode4] .bottom-tab svg,html[data-mode4] .bottom-tab.active svg{color:inherit!important;stroke-width:1.5;width:19px;height:19px;background:transparent!important}
+html[data-mode4] .view-tabs{
+ display:flex;align-items:center;justify-content:center;gap:2px; margin:4px 0 16px;
+ min-width:0;border-bottom:1px solid var(--glass-edge4)!important;background:transparent!important;
+}
+html[data-mode4] .view-tab{color:var(--muted)!important;background:transparent!important;font-weight:400!important;font-size:12px!important;border-radius:0!important;min-height:42px}
+html[data-mode4] .view-tab.active {color:var(--dark)!important;border-bottom:1px solid var(--brown)!important;font-weight:500!important}
+html[data-mode4] #planningView > .view-tabs {position:relative;padding-left:34px;padding-right:34px}
+html[data-mode4] #planningView > .view-tabs #search34{position:absolute;right:0;width:31px;height:40px;padding:0!important}
+html[data-mode4] .editorial-card,html[data-mode4] .day-paper,html[data-mode4] .week-card,html[data-mode4] .month-detail-card,html[data-mode4] .group-card,html[data-mode4] .room-card,html[data-mode4] .category-card,html[data-mode4] .list-card,html[data-mode4] .month-grid,html[data-mode4] .habit-tracker-card,html[data-mode4] .habit-progress-card,html[data-mode4] .routine-card,html[data-mode4] .birthday-group {
+ background:var(--glass-panel4)!important;color:var(--dark)!important;border:1px solid var(--glass-edge4)!important;
+ border-radius:var(--radius)!important;box-shadow:none!important;min-width:0;
+}
+html[data-material4=glass] :is(.editorial-card,.day-paper,.week-card,.month-detail-card,.group-card,.category-card,.habit-tracker-card,.habit-progress-card,.month-grid) {backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-mode4] :is(.week-card.current-day,.special-highlight,.dashboard-calendar,.dashboard-habits,.next-birthday-card,.birthday-card) {background:var(--glass-alt4)!important;color:var(--dark)!important;border-color:var(--glass-edge4)!important}
+html[data-mode4] :is(.editorial-label,.section-label,.day-paper-title,.month-detail-title,.group-title,.week-card-title,.routine-name,.habit-name,.category-name,.list-name,.task-name-button,.task-text,.task-name,.week-task-text,.gift38-name,.habit-title4,.preview-month4) {
+ color:var(--dark)!important;-webkit-text-fill-color:var(--dark); 
+}
+html[data-mode4] :is(.editorial-description,.task-category,.task-meta,.week-card-date,.range37,.gift38-count,.birthday-details,.empty37,.list-empty,.empty-state,.habit-count38,.year37,.interval-label4) {
+ color:var(--muted)!important;-webkit-text-fill-color:var(--muted);
+}
+html[data-mode4] .completed :is(.task-name-button,.task-text,.task-name,.week-task-text),html[data-mode4] .record-done4 {color:var(--muted)!important;-webkit-text-fill-color:var(--muted);text-decoration:line-through!important}
+html[data-mode4] .editorial-label,html[data-mode4] .day-paper-title,html[data-mode4] .section-label {font-size:10px!important;font-weight:500!important;text-transform:uppercase;letter-spacing:1.7px;word-spacing:3px}
+html[data-mode4] .task-card,html[data-mode4] .week-task,html[data-mode4] .task-list>li,html[data-mode4] .all-task-list>li {background:transparent!important;border:0!important;box-shadow:none!important;color:var(--dark)!important;min-height:30px}
+html[data-mode4] .task-name-button,html[data-mode4] .week-task .task-name-button {background:transparent!important;font-size:var(--task-size)!important;font-weight:400!important;letter-spacing:0!important;text-align:left;overflow-wrap:anywhere}
+html[data-mode4] #planningView .week-card .task-name-button,html[data-mode4] .undated-panel4 .task-name-button,html[data-mode4] .dashboard-grid .task-name-button {font-size:max(11px,calc(var(--task-size) - 2px))!important}
+html[data-mode4] .week-card-title {font-size:13px!important;font-weight:500!important}
+html[data-mode4] .task-category {font-size:8px!important;max-width:35%;text-align:right}
+html[data-mode4] .task-check,html[data-mode4] .week-check,.habit-dot4 {
+ background:transparent!important;border:1px solid var(--brown)!important;border-radius:50%!important;color:var(--dark)!important;
+ width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important;padding:0!important;display:inline-grid;place-items:center;flex-shrink:0;
+}
+html[data-mode4] :is(.task-check.checked,.week-check.checked,.completed .task-check,.completed .week-check,.habit-dot4.done) {background:var(--brown)!important;color:var(--white)!important;border-color:var(--brown)!important}
+html[data-mode4] :is(.task-check.checked,.week-check.checked,.completed .task-check,.completed .week-check,.habit-dot4.done) svg {color:inherit!important}
+html[data-mode4] .day-heading{margin:12px 0 18px;gap:4px}
+html[data-mode4] #currentDate,html[data-mode4] .period-title{font-family:var(--serif)!important;color:var(--dark)!important;font-weight:500!important;font-size:29px!important;line-height:1.15}
+html[data-mode4] #currentDate,.period-underline4 {border-bottom:1px solid var(--glass-edge4);padding-bottom:5px;display:inline-block;width:fit-content;margin:0 auto}
+html[data-mode4] #currentWeekday {font-size:12px!important;color:var(--muted)!important;margin:4px 0 0}
+html[data-mode4] .period-title .week-period-number {border-bottom:1px solid var(--glass-edge4);padding-bottom:4px;font-family:var(--serif)!important;font-size:29px!important;color:var(--dark)!important}
+html[data-mode4] .week-period-dates{font-family:var(--body-font)!important;color:var(--muted)!important;font-size:11px!important}
+html[data-mode4] .day-paper{padding:14px 12px}
+html[data-mode4] .day-paper-title {border:0!important;justify-self:start;text-align:left}
+html[data-mode4] .day-paper-header{display:flex;justify-content:space-between;margin-bottom:3px}
+html[data-mode4] .day-progress-ring span,html[data-mode4] .period-ring span {color:var(--dark)!important;background:var(--white)!important}
+html[data-mode4] .period-navigation {margin:14px 0}
+html[data-mode4] .week-card {min-height:96px;padding:11px 9px}
+html[data-mode4] .week-task-list,html[data-mode4] .month-detail-list {border-top:1px solid var(--glass-edge4)!important}
+html[data-mode4] .week-card.current-day .week-task-list {border-color:var(--brown)!important}
+html[data-mode4] #quickAddButtons,html[data-mode4] #planWeekButton,html[data-mode4] #toastContainer {display:none!important}
+.local-plus4 {color:var(--dark)!important;background:transparent!important;font-size:22px!important;font-weight:300!important;line-height:1;align-self:flex-start;text-align:left;width:30px;height:34px;padding:0 0 0 0!important;margin:0!important;box-shadow:none!important;border:0!important}
+.undated-section4{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.undated-section4>.period-underline4{font-family:var(--serif);font-size:24px;font-weight:500;color:var(--dark)}
+.undated-grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.undated-panel4{min-width:0;min-height:88px;margin:0!important;padding:12px 9px!important;gap:4px!important}
+.undated-panel4 .week-task{padding:4px 0!important;min-height:30px}
+.undated-panel4 .week-task-text{overflow-wrap:anywhere}
+.undated-panel4 .local-plus4{margin-top:auto!important}
+html[data-mode4] .dashboard-grid{gap:9px;align-items:start}
+html[data-mode4] .dashboard-grid .editorial-card{padding:12px 9px;gap:7px}
+html[data-mode4] .dashboard-grid .task-card{padding:2px 0;gap:5px;min-height:25px}
+html[data-mode4] .dashboard-calendar .period-navigation{margin:0 0 6px}
+html[data-mode4] .dashboard-calendar .period-title{font-size:22px!important;line-height:1.05;font-family:var(--serif)!important}
+html[data-mode4] .dashboard-calendar .year37{font-family:var(--body-font)!important;font-size:10px!important}
+html[data-mode4] .dashboard-date {font-family:var(--serif)!important;font-size:15px!important;font-weight:500!important;display:grid;place-items:center;position:relative;max-width:28px;width:100%;aspect-ratio:1;outline:0!important;border:0!important;background:transparent!important;color:var(--dark)!important;padding:0!important}
+html[data-mode4] .dash-number4{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;line-height:1;color:var(--dark)!important}
+html[data-mode4] .dashboard-date.today .dash-number4{border:1px solid var(--brown)!important}
+html[data-mode4] .dashboard-date.chosen:not(.today) .dash-number4{background:var(--glass-alt4)}
+html[data-mode4] .calendar-progress{background:var(--glass-edge4)!important;height:2px!important;border:0;box-shadow:none!important}
+html[data-mode4] .calendar-progress>span{background:var(--brown)!important}
+html[data-mode4] .dashboard-date .calendar-progress{position:absolute;bottom:0;left:25%;width:50%;height:2px!important}
+html[data-mode4] .dashboard-date::after{display:none!important}
+html[data-mode4] .month-grid{padding:4px!important;gap:2px!important}
+html[data-mode4] .month-cell{background:transparent!important;min-height:44px!important;color:var(--dark)!important;outline:0!important}
+html[data-mode4] .month-day-number{font-family:var(--serif)!important;font-size:21px!important;color:var(--dark)!important}
+html[data-mode4] .month-cell.selected-day{background:transparent!important}
+html[data-mode4] .month-cell.selected-day:not(.current-day) .month-day-number{border-radius:50%;background:var(--glass-alt4)!important;width:30px;height:30px;display:grid;place-items:center}
+html[data-mode4] .month-cell.current-day .month-day-number{outline:1px solid var(--brown);width:30px!important;height:30px!important;background:transparent!important}
+html[data-today-ring4=off] .month-cell.current-day .month-day-number{outline:0!important}
+html[data-mode4] .month-cell.outside-month .month-day-number{opacity:.55}
+.month-grid.weeknums4,.month-weekdays.weeknums4{grid-template-columns:23px repeat(7,minmax(0,1fr))!important}
+.calendar-weeknum4{font-size:8px;color:var(--muted);display:grid;place-items:center;align-self:stretch}
+html[data-mode4] .dashboard-habit-line {gap:5px}
+html[data-mode4] .dashboard-habit-line .task-name-button{flex:1;min-width:0}
+.progress-small4{height:3px;background:var(--glass-edge4);border-radius:5px;overflow:hidden;min-width:0;width:100%}
+.progress-small4>span{height:100%;display:block;background:var(--brown);border-radius:5px}
+.overall-progress4{display:flex;align-items:center;gap:12px;margin:8px 0 16px;color:var(--muted);font-size:12px}
+.overall-progress4>span{white-space:nowrap}
+.habit-row4{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:35px}
+.habit-row4+.habit-row4{margin-top:5px}
+.habit-title4{background:transparent!important;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--task-size)!important;padding:0!important;text-align:left}
+.interval-cells4{display:flex;gap:6px;align-items:flex-end;justify-content:flex-end;flex-shrink:0;max-width:69%}
+.interval-cell4{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:14px;max-width:100%}
+.interval-label4{font-size:9px;white-space:nowrap;padding-bottom:3px;letter-spacing:0}
+.interval-label4.current{border-bottom:1px solid var(--brown)}
+.interval-dots4{display:flex;align-items:center;gap:4px;min-height:15px}
+.habit-dot4{width:12px!important;height:12px!important;min-width:12px!important;min-height:12px!important;font-size:8px!important;line-height:1}
+.habit-dot4.future{opacity:.35}
+.stats-summary4{display:flex;align-items:baseline;gap:9px}
+.stat-number4{font:500 37px var(--serif);color:var(--dark)}
+.stats-bars4{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;align-items:end}
+.stats-bar4{display:grid;gap:5px;text-align:center;min-width:0}
+.stats-bar4 small{font-size:9px;color:var(--muted);white-space:nowrap}
+.stats-bar-track4{height:76px;background:var(--glass-alt4);display:flex;align-items:flex-end;border-radius:4px;overflow:hidden}
+.stats-bar-track4 span{width:100%;display:block;background:var(--brown);border-radius:4px}
+.stats-habit4{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.record-row4{display:flex;align-items:center;gap:9px;min-height:30px}
+.record-row4.expanded4{display:flex;flex-direction:column;align-items:stretch}
+.record-head4{display:flex;align-items:center;justify-content:space-between;background:transparent!important;padding:3px 0!important;color:var(--dark)!important;text-align:left;width:100%;font-size:14px}
+.record-head4 svg,.settings-nav4 svg{width:15px;height:15px;stroke-width:1.5}
+.record-details4{padding-left:23px;color:var(--muted);font-size:12px}
+.weekly-record4{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.weekly-record4>span{flex-shrink:0;font-size:11px}
+.weekly-record4 .editorial-link{max-width:60%;text-align:right}
+html[data-mode4] .list-tabs4 {margin-top:0}
+html[data-mode4] #listDetailHeader{display:flex;justify-content:flex-end;margin-bottom:5px}
+html[data-mode4] #listDetailHeader .list-settings4{height:30px;min-height:30px}
+html[data-mode4] #listFilters:empty{display:none}
+html[data-mode4] .category-card{min-height:82px;padding:14px!important}
+html[data-mode4] .category-name{font-family:var(--serif)!important;font-size:21px!important}
+html[data-mode4] .new-list-card{background:transparent!important;border:1px dashed var(--glass-edge4)!important;color:var(--dark)!important;border-radius:var(--radius)}
+html[data-mode4] .editorial-link,html[data-mode4] .list-add381,html[data-mode4] .secondary-button,html[data-mode4] .outline-button,html[data-mode4] .return-today {color:var(--dark)!important;-webkit-text-fill-color:var(--dark);background:transparent!important;box-shadow:none!important}
+html[data-mode4] .secondary-button{border:1px solid var(--glass-edge4)!important;border-radius:9px!important}
+html[data-mode4] :is(.primary-button,.danger-button){background:var(--brown)!important;color:var(--white)!important;-webkit-text-fill-color:var(--white);border-radius:9px!important}
+html[data-mode4] .header-menu383{background:var(--white)!important;color:var(--dark)!important;border:1px solid var(--border)!important}
+html[data-mode4] #taskPopup{background:var(--white)!important;color:var(--dark)!important;border:1px solid var(--border)!important;border-radius:17px!important;max-height:min(85dvh,720px);display:flex;flex-direction:column;overflow:hidden}
+html[data-mode4] #popupContent {min-height:0;flex:1 1 auto;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+html[data-mode4] #popupFooter{flex-shrink:0;max-height:35dvh;overflow-y:auto}
+html[data-mode4] #popupTitle {font-family:var(--serif)!important;font-size:28px!important;font-weight:500!important;color:var(--dark)!important}
+html[data-mode4] :is(.popup-option,.choice-option,.question-option,.category-option,.period-option){background:transparent!important;color:var(--dark)!important;-webkit-text-fill-color:var(--dark);border-color:var(--border)!important}
+html[data-mode4] :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:var(--light)!important;color:var(--dark)!important;-webkit-text-fill-color:var(--dark);border:1px solid var(--border)!important;font-size:16px;border-radius:8px!important}
+html[data-mode4] :is(input,textarea)::placeholder{color:var(--muted)!important;-webkit-text-fill-color:var(--muted);opacity:.85}
+html[data-mode4] input[type=checkbox]{accent-color:var(--brown)}
+html[data-mode4] input[type=range]{accent-color:var(--brown);width:45%!important}
+html[data-mode4] #settingsView select{font-size:12px!important;background:transparent!important;border:0!important;color:var(--dark)!important}
+.settings-nav4{width:100%;display:flex;align-items:center;gap:12px;background:transparent!important;color:var(--dark)!important;padding:12px 2px!important;text-align:left;font-size:13px;min-height:40px}
+.settings-nav4>span{flex:1}
+.settings-nav4+.settings-nav4{border-top:1px solid var(--glass-edge4)}
+.appearance-preview4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.appearance-preview4 .editorial-card{margin:0;gap:6px;font-size:11px}
+.preview-month4{font:500 21px var(--serif);text-align:center;margin:0}
+.preview-numbers4{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:2px;text-align:center;font-family:var(--serif)}
+html[data-mode4] .theme-choice{background:var(--glass-alt4)!important;color:var(--dark)!important}
+html[data-mode4] .special-highlight progress,html[data-mode4] progress{accent-color:var(--brown)}
+html[data-mode4] .drop-highlight38{outline:2px solid var(--brown)!important;outline-offset:-2px}
+html[data-material4=classic] .bottom-navigation{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-mode4=light] .bottom-tab,html[data-mode4=light] .bottom-tab.active {color:var(--dark)!important;-webkit-text-fill-color:var(--dark)}
+html[data-mode4] .gift38-header {color:var(--dark)!important;background:transparent!important}
+html[data-mode4] .gift38-name small{color:var(--muted)!important;margin-top:3px}
+html[data-mode4] .gift38-row{border:0!important}
+html[data-mode4] .gift38-row .task-name-button{flex:1}
+@media(max-width:375px){.interval-cells4{gap:4px}.interval-dots4{gap:2px}.habit-dot4{width:11px!important;height:11px!important;min-width:11px!important;min-height:11px!important}.stats-bars4{gap:4px}.undated-grid4{gap:6px}}
