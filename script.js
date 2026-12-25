@@ -256,11 +256,10 @@ const defaults = [
         '#a0aa9b',
         [
             'Matvaror',
-            'Hushåll',
-            'Skönhet & hygien',
+            'Hem',
+            'Skönhet',
             'Inredning',
-            'Kläder',
-            'Önskelista'
+            'Kläder'
         ]
     ],
 
@@ -916,9 +915,19 @@ function row(t, compact = false) {
     c.append(name);
 
 
-    /* Kategori och underkategori */
+    /* Kategori och underkategori. Inköpets underkategori syns även i kompakta vyer. */
+    const purchaseGroup413=(page==='dashboard'||page==='planning')&&t.category==='Inköp'&&t.group&&t.group!=='Matvaror'&&!t.shoppingParent?t.group:'';
+    if(purchaseGroup413){
+        const narrow=page==='dashboard'||(compact&&(view==='week'||!t.startDate));
+        const text=(page==='planning'&&t.startDate&&!narrow?'Inköp · ':'')+purchaseGroup413;
+        c.classList.add('purchase-meta-inline414');
+        if(narrow)c.classList.add('purchase-meta-compact414');
+        const meta=el('span','task-category purchase-meta413',text);
+        meta.title=text;
+        c.append(meta);
+    }
 
-    if (!compact) {
+    if (!compact&&!purchaseGroup413) {
 
         const meta = (
     page === 'lists' && listId !== ALL_LIST
@@ -6223,7 +6232,7 @@ function groupStep(
 
             ? []
 
-            : l?.groups || [];
+            : (l?.groups || []).filter(g=>l?.id!=='Inköp'||g!=='Matvaror'||draft.group==='Matvaror');
 
     if (!groups.length) {
 
@@ -9130,7 +9139,7 @@ function bulkGroup(category) {
 
             ? []
 
-            : l?.groups || [];
+            : (l?.groups || []).filter(g=>l?.id!=='Inköp'||g!=='Matvaror');
 
     if (!groups.length) {
 
@@ -11361,7 +11370,8 @@ function installDrag(){
         if(event.cancelable)event.preventDefault();
         q.ghost.style.left=(x+10)+'px';q.ghost.style.top=(y+10)+'px';
         const hit=document.elementFromPoint(x,y);
-        const target=q.category?hit?.closest('[data-drag-list-id]'):hit?.closest('[data-drop-type]');
+        let target=q.category?hit?.closest('[data-drag-list-id]'):hit?.closest('[data-drop-type]');
+        if(!q.category&&['list-group413','list-picker413'].includes(target?.dataset.dropType)&&!canCategorize413(q.t))target=null;
         if(q.highlight!==target){q.highlight?.classList.remove('drop-highlight38');q.highlight=target;target?.classList.add('drop-highlight38');}
         q.neighbor=hit?.closest('[data-drag-task-id]')?.dataset.dragTaskId;
         if(y<90)window.scrollBy(0,-12);else if(y>innerHeight-100)window.scrollBy(0,12);
@@ -13086,7 +13096,7 @@ const prefDefaults={showCompletedDashboard387:true,showCompletedDay387:true,show
 const prefs=()=>data.preferences||(data.preferences=structuredClone(prefDefaults));
 function migrateEditorial(){data.preferences={...structuredClone(prefDefaults),...data.preferences};ensureDrafts386(); for(const [name,groups] of [['Mat',[]],['Skönhet',['Hudvård','Hårvård','Naglar','Behandlingar']],['Resor',[]]])if(!list(name))data.lists.push({id:name,name,groups,color:'#817569',icon:'list'});const health=list('Hälsa');if(health&&!health.groups?.length)health.groups=['Träning','Vård','Välmående']; for(const t of tasks()){if(t.category==='Aktiviteter'){t.legacyCategory=t.category;t.category='';t.legacyGroup=t.group;t.group='';}}data.lists=data.lists.filter(l=>l.id!=='Aktiviteter');data.schemaVersion=3;}
 function applyEditorial(){const p=prefs(),c=palettes[p.theme]||p.customThemes[p.theme]||palettes['Soft Taupe'];const r=document.documentElement;['--background','--white','--taupe','--brown','--dark'].forEach((v,i)=>r.style.setProperty(v,c[i]));r.style.setProperty('--border',c[2]);r.style.setProperty('--light',c[0]);r.style.setProperty('--muted',p.theme==='Midnight'?'#b9bac1':c[4]);r.style.setProperty('--nav-bg',p.theme==='Midnight'?'#151619':c[4]);r.style.setProperty('--radius',({Kantiga:'0px',Mjuka:'5px',Rundade:'14px'})[p.corners]||'5px');const fonts={Editorial:['Marcellus','Manrope'],'Soft Classic':['Cormorant Garamond','Jost'],Timeless:['Bodoni Moda','DM Sans'],Modern:['Manrope','Manrope'],Minimal:['Inter','Inter']};const fs=fonts[p.font]||fonts.Editorial;r.style.setProperty('--serif',`"${fs[0]}", Georgia, serif`);r.style.setProperty('--body-font',`"${fs[1]}", Arial, sans-serif`);r.style.setProperty('--task-size',({Liten:'11px',Standard:'13px',Stor:'16px'})[p.size]);r.dataset.density=p.density;r.dataset.animations=p.animations?'on':'off';r.style.colorScheme=p.theme==='Midnight'?'dark':'light';document.querySelector('meta[name=theme-color]').content=c[0];}
-const descriptions={Hem:'Organisering & inredning',Städning:'Ett välordnat hem',Inköp:'Inköpslistor & önskemål',Mat:'Recept & måltider',Hälsa:'Vanor & välmående',Födelsedagar:'Nära & kära',Julklappar:'Presenter till jul',Skönhet:'Vård & rutiner',Resor:'Planer & upplevelser',Jobb:'Arbete & karriär',Ekonomi:'Sparande & administration'};
+const descriptions={Hem:'Organisering & inredning',Städning:'Ett välordnat hem',Inköp:'Inköp & presenter',Mat:'Recept & måltider',Hälsa:'Vanor & välmående',Födelsedagar:'Nära & kära',Julklappar:'Presenter till jul',Skönhet:'Vård & rutiner',Resor:'Planer & upplevelser',Jobb:'Arbete & karriär',Ekonomi:'Sparande & administration'};
 const oldCategoryCard=categoryCard;
 categoryCard=function(l){const c=oldCategoryCard(l);c.querySelector('.category-icon')?.remove();c.append(el('span','editorial-description',l.description||descriptions[l.id]||(l.id===OTHER_LIST?'Utan kategori':'')));return c;};
 renderListsHome=function(){const grid=$('categoryGrid');grid.replaceChildren();const groups=[['Hem & vardag',['Hem','Städning','Inköp','Mat']],['Personligt',['Hälsa','Födelsedagar','Julklappar','Skönhet','Resor']],['Arbete & ekonomi',['Jobb','Ekonomi']]];const used=new Set();for(const [name,ids] of groups){const section=el('div','editorial-list-section');section.append(el('h3','section-label',name));const cards=el('div','editorial-list-grid');for(const id of ids){const l=list(id);if(l&&!l.hidden){cards.append(categoryCard(l));used.add(id);}}section.append(cards);grid.append(section);}const other=el('div','editorial-list-grid');for(const l of data.lists)if(!used.has(l.id)&&!l.hidden)other.append(categoryCard(l));other.append(categoryCard({id:OTHER_LIST,name:'Övrigt',icon:'layers',color:'#817569'}),btn('+ Ny lista',()=>editList(),'new-list-card'));grid.append(other);$('calendarLists').replaceChildren();$('calendarLists').hidden=true;for(const h of $('listsHome').querySelectorAll(':scope > h2'))h.hidden=true;};
@@ -13333,19 +13343,20 @@ function moveMenu38(t){
         }else{
             for(const [label,type,range] of [['Denna veckan','week',week(today())],['Denna månaden','month',month(today())],['Utan datum','none',['','']]])entries.push([label,()=>{closeModal();moveTask(t,{dataset:{dropType:type,start:range[0],end:range[1]}});}]);
         }
+        if(canCategorize413(t))entries.push(['Byt kategori',()=>categoryPicker413(t,()=>moveMenu38(t))]);
         options(entries);
     });
 }
 const rowBefore38=row;
 row=function(t,compact=false){
     const r=rowBefore38(t,compact);
-    if((page==='planning'||page==='dashboard')&&movable38(t)){
+    if((page==='planning'||page==='dashboard'||page==='lists'&&canCategorize413(t))&&movable38(t)){
         r.dataset.dragTaskId=t.id;
         r.dataset.moveDirect384='true';
         const name = r.querySelector('.task-name-button');
         if(name) {
             name.title='Håll ned för att flytta uppgiften';
-            name.setAttribute('aria-description','Håll ned och dra för att flytta. Håll ned och släpp för att välja datum.');
+            name.setAttribute('aria-description','Håll ned och dra för att flytta. Håll ned och släpp för att välja datum eller kategori.');
         }
     }else if(t.occurrence){delete r.dataset.dragTaskId;}
     return r;
@@ -14140,7 +14151,7 @@ const themes4={
 };
 const viewNames4={todo:'Att göra',habit:'Vanor',week:'Veckoplanering',collection:'Samling',check:'Checklista',project:'Projekt',people:'Personer'};
 function defaultViews4(l){
- const spec={Mat:[['week','Veckans mat'],['collection','Recept'],['check','Inköpslista']],Inköp:[['todo','Önskelista'],['people','Presenter']],Födelsedagar:[['people','Födelsedagar']],Resor:[['project','Resor']],Projekt:[['project','Projekt']]};
+ const spec={Mat:[['week','Veckans mat'],['collection','Recept'],['check','Inköpslista']],Inköp:[['todo','Inköp'],['people','Presenter']],Födelsedagar:[['people','Födelsedagar']],Resor:[['project','Resor']],Projekt:[['project','Projekt']]};
  return (spec[l.id]||[['todo','Att göra'],['habit','Vanor']]).map(([type,name])=>({type,name}));
 }
 const migrationOld4=migrateEditorial;
@@ -14174,6 +14185,24 @@ function migrate4(){
  }
  if(!list('Projekt'))data.lists.push({id:'Projekt',name:'Projekt',groups:[],color:'#817569',icon:'folder'});
  for(const l of data.lists){if(!Array.isArray(l.groups))l.groups=[];if(!Array.isArray(l.views4)||!l.views4.length)l.views4=defaultViews4(l);}
+ // The grocery group remains internal to Mat. Other purchases use editable groups.
+ const shoppingList412=list('Inköp');
+ if(shoppingList412){
+  for(const v of shoppingList412.views4)if(v.type==='todo'&&v.name==='Önskelista')v.name='Inköp';
+  if(!shoppingList412.purchaseGroups412){
+   const aliases=new Map([['Hushåll','Hem'],['Skönhet & hygien','Skönhet'],['Önskelista','']]);
+   const translate=group=>aliases.has(group)?aliases.get(group):group;
+   const groups=shoppingList412.groups.map(translate).filter(Boolean);
+   for(const g of ['Hem','Skönhet'])if(!groups.includes(g))groups.push(g);
+   if(!groups.some(g=>!['Matvaror','Hem','Skönhet'].includes(g)))groups.push('Inredning','Kläder');
+   for(const t of tasks().filter(t=>t.category==='Inköp')){
+    t.group=translate(t.group)||'';
+    if(t.group&&!groups.includes(t.group))groups.push(t.group);
+   }
+   shoppingList412.groups=[...new Set(['Matvaror',...groups])];
+   shoppingList412.purchaseGroups412=true;
+  }
+ }
  for(const t of tasks()){
    if(t.habit&&t.goal?.type!=='none')t.showInPlanning=true;
    // Historical gift purchases used no category; retain IDs and completion.
@@ -14238,7 +14267,8 @@ applyEditorial=appearance4;
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(prefs().appearance4.mode==='System')appearance4();});
 
 const planOld4=planningItems;
-const purchase4=t=>t.category==='Inköp'||t.shoppingParent;
+// Always return a boolean: ordinary tasks often have no shoppingParent property.
+const purchase4=t=>t.category==='Inköp'||Boolean(t.shoppingParent);
 const grocery4=t=>t.category==='Inköp'&&t.group==='Matvaror'&&!t.shoppingParent;
 const recurring4=t=>!!(t.habit||t.repeat||t.cycle4);
 const undated4=()=>tasks().filter(t=>ordinary(t)&&!recurring4(t)&&!t.startDate&&!grocery4(t)&&!t.localOnly4&&active34(t));
@@ -14317,9 +14347,52 @@ movable38=function(t){
  if(s?.cycle4)return !t.completed&&s.cycle4.type!=='daily';
  return oldMovable4(t);
 };
+function canCategorize413(t){
+ return !!t&&ordinary(t)&&!t.occurrence&&!recurring4(t)&&!t.completed&&active34(t)&&!grocery4(t)&&!t.shoppingParent&&!t.localOnly4;
+}
+function categoryGroups413(l){
+ return (l?.groups||[]).filter(g=>l?.id!=='Inköp'||g!=='Matvaror');
+}
+function assignListGroup413(t,category,group='',neighbor){
+ const current=tasks().find(x=>x.id===t?.id);
+ if(!canCategorize413(current))return;
+ const l=category?list(category):null;
+ if(category&&(!l||l.hidden||!l.views4?.some(v=>v.type==='todo')||group&&!categoryGroups413(l).includes(group)))return;
+ if(!category&&group)return;
+ // Existing purchase tasks are still purchases when choosing a shopping subcategory.
+ const dest=tasks().find(x=>x.id===neighbor&&x.category===category&&(x.group||'')===group);
+ if(current.category===category&&(current.group||'')===group&&(!dest||dest===current))return;
+ change(()=>{
+  current.category=category;
+  current.group=group;
+  if(dest&&dest!==current){
+   const arr=tasks(),from=arr.indexOf(current);arr.splice(from,1);arr.splice(arr.indexOf(dest),0,current);
+  }
+ },'Kategori uppdaterad');
+}
+function categoryPicker413(t,previous=null){
+ if(!canCategorize413(t))return;
+ const choose=(category,group='')=>{closeModal();assignListGroup413(t,category,group);};
+ const pickGroup=(l,backTo)=>modal('Vilken underkategori?',()=>options([
+  ['Utan underkategori',()=>choose(l.id,'')],
+  ...categoryGroups413(l).map(g=>[g,()=>choose(l.id,g)])
+ ]),backTo);
+ // An inköp belongs to the Inköp list; choose its subgroup directly rather than changing the task type.
+ if(purchase4(t)&&list('Inköp')?.views4?.some(v=>v.type==='todo')&&!list('Inköp').hidden){pickGroup(list('Inköp'),previous);return;}
+ const chooseList=()=>modal('Flytta till lista',()=>options([
+  ['Utan kategori',()=>choose('','')],
+  ...categories4().filter(l=>l.views4?.some(v=>v.type==='todo')).map(l=>[l.name,()=>categoryGroups413(l).length?pickGroup(l,chooseList):choose(l.id,'')])
+ ]),previous);
+ chooseList();
+}
 const oldMove4=moveTask;
 moveTask=function(t,target,neighbor){
  const type=target.dataset.dropType,s=t.sourceId&&tasks().find(x=>x.id===t.sourceId);
+ if(type==='list-picker413'){categoryPicker413(t);return;}
+ if(type==='list-group413'){
+  if(canCategorize413(t)&&t.category===target.dataset.listCategory413)assignListGroup413(t,target.dataset.listCategory413,target.dataset.listGroup413||'',neighbor);
+  return;
+ }
  if(s?.cycle4){
    if(t.completed)return;
    const dest=target.dataset.start;
@@ -14548,7 +14621,7 @@ function taskEntry4(p={}){
   const previous=Object.hasOwn(p,'category')?nameScreen:category;
   const next=(g,backTo=previous)=>dateQuestion(specialTask(names[index],cat,g,{...(p.tripId?{tripId:p.tripId}:{}),...(p.projectId4?{projectId4:p.projectId4}:{}),...(p.personId4?{personId4:p.personId4}:{})}),backTo);
   if(Object.hasOwn(p,'group')&&cat===p.category)return next(p.group);
-  if(!groups.length||cat==='Inköp')return next('');
+  if(!groups.length)return next('');
   const chooseGroup=()=>group(cat);
   modal('Vilken underkategori?',()=>options([['Utan underkategori',()=>next('',chooseGroup)],...groups.map(g=>[g,()=>next(g,chooseGroup)])]),previous);
  }
@@ -14842,11 +14915,14 @@ function listHeader4(id){
  const b=btn('',()=>editList(l),'icon-button list-settings4');b.append(icon('ellipsis'));b.setAttribute('aria-label','Listinställningar');header.append(b);
 }
 function listTodo4(root,l,items=listTasks(l.id)){
- const groups=l.groups||[];
- const all=items.filter(t=>ordinary(t)&&!recurring4(t)&&!grocery4(t)&&active34(t)&&!t.localOnly4);
- const keys=[...groups,...(all.some(t=>!groups.includes(t.group))||!groups.length?['']:[])];
+ const shopping=l.id==='Inköp';
+ const groups=(l.groups||[]).filter(g=>!shopping||g!=='Matvaror');
+ const all=items.filter(t=>ordinary(t)&&!recurring4(t)&&!grocery4(t)&&active34(t)&&!t.localOnly4&&(!shopping||!t.shoppingParent));
+ const keys=[...groups,...(shopping||all.some(t=>!groups.includes(t.group))||!groups.length?['']:[])];
  for(const group of keys){
-  const c=editorialCard(group||'Att göra');rows4(c,all.filter(t=>(group?t.group===group:!groups.includes(t.group))&&visible(t)));
+  const c=editorialCard(group||(shopping?'Övriga inköp':'Att göra'));
+  Object.assign(c.dataset,{dropType:'list-group413',listCategory413:l.id,listGroup413:group});
+  rows4(c,all.filter(t=>(group?t.group===group:!groups.includes(t.group))&&visible(t)));
   c.append(localPlus4(()=>taskEntry4({category:l.id,group})));root.append(c);
  }
 }
@@ -15094,7 +15170,7 @@ function listViewEditor4(existing=null,initialSection=null){
   for(const [id,title] of listSections409){const option=el('option','',title);option.value=id;section.append(option);}
   section.value=existing?listSection409(l):initialSection||'other';
   root.append(sectionLabel,section);
-  const group=specialField(root,'Underkategorier – en per rad',(l.groups||[]).join('\n'),'textarea');
+  const group=specialField(root,'Underkategorier – en per rad',(l.groups||[]).filter(g=>l.id!=='Inköp'||g!=='Matvaror').join('\n'),'textarea');
   const hide=el('label','editorial-setting'),hc=el('input');hc.type='checkbox';hc.checked=!l.hidden;hide.append(el('span','','Visa bland mina listor'),hc);
   root.append(el('h3','editorial-label','Vyer'));
   const choices=[];
@@ -15106,7 +15182,7 @@ function listViewEditor4(existing=null,initialSection=null){
   $('popupFooter').append(btn('Spara',()=>{
    const views=choices.filter(x=>x.check.checked).map(x=>({type:x.type,name:x.title.value.trim()||viewNames4[x.type]}));
    if(!name.value.trim()||!views.length){alert('Ange namn och välj minst en vy.');return;}
-   const next={...l,name:name.value.trim(),groups:group.value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean),views4:views,hidden:!hc.checked,section409:section.value};
+   const next={...l,name:name.value.trim(),groups:[...new Set([...(l.id==='Inköp'?['Matvaror']:[]),...group.value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean)])],views4:views,hidden:!hc.checked,section409:section.value};
    closeModal();change(()=>{const i=data.lists.findIndex(x=>x.id===l.id);if(i<0)data.lists.push(next);else data.lists[i]=next;activeListTab4.delete(l.id);});
   },'primary-button'));
   if(existing)$('popupFooter').append(btn('Radera lista',()=>{
@@ -15133,8 +15209,7 @@ renderListDetail=function(){
  }
  if(l.id==='Mat'&&tab==='check'){root.append(groceryCard());shoppingHistory(root);return;}
  if(tab==='todo'){
-  if(l.id==='Inköp'){const c=editorialCard('Önskelista');rows4(c,listTasks('Inköp').filter(t=>!grocery4(t)&&!t.shoppingParent&&ordinary(t)&&visible(t)));c.append(localPlus4(()=>taskEntry4({category:'Inköp'})));root.append(c);}
-  else listTodo4(root,l);
+  listTodo4(root,l);
  }else if(tab==='habit')habitOverview4(root,habits4(l.id),l.id);
  else if(tab==='week')genericWeek4(root,l);
  else if(tab==='project')projectView4(root,l);
@@ -15233,11 +15308,11 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.1.0 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.1.4 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
   if(typeof getComputedStyle==='function'){
-   const html=document.documentElement.dataset.release410||'äldre',css=getComputedStyle(document.documentElement).getPropertyValue('--app-release410').trim().replace(/["']/g,'')||'äldre';
-   const same=html==='4.1.0'&&css==='4.1.0';
-   c.append(el('p','editorial-description version-check410',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.1.0). Uppdatera sidan eller kontrollera filerna på GitHub.'));
+   const html=document.documentElement.dataset.release414||'äldre',css=getComputedStyle(document.documentElement).getPropertyValue('--app-release414').trim().replace(/["']/g,'')||'äldre';
+   const same=html==='4.1.4'&&css==='4.1.4';
+   c.append(el('p','editorial-description version-check414',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.1.4). Uppdatera sidan eller kontrollera filerna på GitHub.'));
   }
   r.append(c);
  }]];
@@ -15300,6 +15375,7 @@ render=function(){
  document.documentElement.dataset.todayRing4=prefs().todayRing4?'on':'off';
  icons();
 };
+$('listsNav').dataset.dropType='list-picker413';
 $('routinesNav').onclick=()=>{view='drafts';navigateTo('planning');};
 $('planningNav').onclick=()=>{if(view==='drafts')view='day';navigateTo('planning');};
 $('settingsButton').onclick=()=>{settingsSection4='';navigateTo('settings');};

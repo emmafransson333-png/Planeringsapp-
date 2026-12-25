@@ -6663,7 +6663,7 @@ html[data-mode4] .dashboard-body405>.local-plus4 {margin:0!important}
 }
 
 /* 4.0.6 – visually clearer spacing, single fine ring, release verification. */
-:root {--app-release410: "4.1.0"}
+:root {--app-release414: "4.1.4"}
 html[data-mode4] .view-tabs.slide-tabs405 .tab-indicator405 {
  height:2px;bottom:-1px;border-radius:2px;
 }
@@ -6759,7 +6759,7 @@ html[data-mode4] #dashboardView .dashboard-column407 .undated-panel4 .undated-ro
 }
 
 
-/* 4.1.0 – centered numeral inside the independent circle; shared view headings. */
+/* 4.1.4 – centered numeral inside the independent circle; shared view headings. */
 html[data-mode4] #dashboardView .dashboard-calendar .dash-number4,
 html[data-mode4] #monthView .month-day-number {
  display:grid!important;place-items:center!important;text-align:center;
@@ -6828,4 +6828,25 @@ html[data-mode4] #birthdayList .birthday-today-row409 .task-name-button {
 html[data-mode4] #birthdayList .birthday-today-age410 {
  flex:0 0 auto;white-space:nowrap;color:var(--muted);
  font-size:0.85em;font-weight:400;line-height:1.35;
+}
+
+
+/* Keep purchase subcategories right-aligned on the same row, including narrow cards. */
+html[data-mode4] .task-content.purchase-meta-inline414 {
+ display:flex;flex-direction:row;align-items:center!important;justify-content:space-between;gap:6px!important;
+}
+html[data-mode4] .task-content.purchase-meta-inline414 .task-name-button {
+ flex:1 1 0;min-width:0;width:auto;
+}
+html[data-mode4] .task-content.purchase-meta-inline414 .task-category.purchase-meta413 {
+ display:block!important;color:var(--muted)!important;text-align:right;
+ font-size:clamp(9px,calc(var(--task-size) - 3px),12px)!important;
+ letter-spacing:.15px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ max-width:45%;flex:0 1 auto;min-width:0;margin-left:auto;
+}
+html[data-mode4] .task-content.purchase-meta-compact414 {
+ gap:4px!important;
+}
+html[data-mode4] .task-content.purchase-meta-compact414 .task-category.purchase-meta413 {
+ font-size:clamp(9px,calc(var(--task-size) - 4px),10px)!important;max-width:48%;
 }
