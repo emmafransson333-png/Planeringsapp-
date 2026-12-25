@@ -6663,7 +6663,7 @@ html[data-mode4] .dashboard-body405>.local-plus4 {margin:0!important}
 }
 
 /* 4.0.6 – visually clearer spacing, single fine ring, release verification. */
-:root {--app-release414: "4.1.4"}
+:root {--app-release416: "4.1.6"}
 html[data-mode4] .view-tabs.slide-tabs405 .tab-indicator405 {
  height:2px;bottom:-1px;border-radius:2px;
 }
@@ -6759,7 +6759,7 @@ html[data-mode4] #dashboardView .dashboard-column407 .undated-panel4 .undated-ro
 }
 
 
-/* 4.1.4 – centered numeral inside the independent circle; shared view headings. */
+/* 4.1.6 – centered numeral inside the independent circle; shared view headings. */
 html[data-mode4] #dashboardView .dashboard-calendar .dash-number4,
 html[data-mode4] #monthView .month-day-number {
  display:grid!important;place-items:center!important;text-align:center;
@@ -6850,3 +6850,62 @@ html[data-mode4] .task-content.purchase-meta-compact414 {
 html[data-mode4] .task-content.purchase-meta-compact414 .task-category.purchase-meta413 {
  font-size:clamp(9px,calc(var(--task-size) - 4px),10px)!important;max-width:48%;
 }
+
+/* 4.1.6 – Option A: simple right-aligned add actions, without an extra row. */
+html[data-mode4] .card-heading415 {
+ display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;width:100%;
+}
+html[data-mode4] .card-heading415 > :not(.header-plus415) {
+ min-width:0;flex:1 1 auto;margin:0;
+}
+html[data-mode4] .card-heading415 > .editorial-label {
+ overflow-wrap:normal;line-height:1.35;
+}
+html[data-mode4] .header-plus415.local-plus4 {
+ display:grid!important;place-items:center!important;align-self:center!important;
+ flex:0 0 32px;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;
+ padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;
+ background:transparent!important;color:var(--dark)!important;
+}
+html[data-mode4] .header-plus415 svg {width:17px!important;height:17px!important;stroke-width:1.5!important;pointer-events:none}
+html[data-mode4] .header-plus415:focus-visible {outline:1px solid var(--brown);outline-offset:1px;border-radius:4px}
+html[data-mode4] .header-plus415:active {opacity:.65}
+html[data-mode4] #listDetailContent .editorial-card.has-header-plus415 {gap:4px!important;min-height:0}
+html[data-mode4] #listDetailContent .editorial-card.has-header-plus415>.task-card {min-height:31px!important;padding:4px 0!important}
+html[data-mode4] .day-paper-header.day-heading415 {height:auto;min-height:32px;gap:6px;justify-content:flex-start}
+html[data-mode4] .day-heading415 .day-paper-title {flex:1;min-width:0}
+html[data-mode4] .day-heading415 #dayProgressRing {flex:0 0 32px}
+html[data-mode4] .undated-panel4.has-header-plus415 {min-height:0;gap:4px!important}
+html[data-mode4] .undated-panel4 .undated-rows4:empty {display:none}
+html[data-mode4] #dashboardView .dashboard-column407 .editorial-card.has-header-plus415 {gap:5px!important}
+html[data-mode4] #dashboardView .dashboard-column407 .editorial-card.has-header-plus415>.dashboard-body405:empty {display:none}
+html[data-mode4] #dashboardView .card-heading415 {gap:3px}
+html[data-mode4] #dashboardView .card-heading415 .header-plus415,
+html[data-mode4] .undated-panel4 .card-heading415 .header-plus415 {
+ flex-basis:26px;width:26px!important;min-width:26px!important;height:30px!important;min-height:30px!important;
+}
+html[data-mode4] #dashboardView .card-heading415 .editorial-label {overflow-wrap:anywhere;letter-spacing:1.15px}
+html[data-mode4] .week-card-header .header-plus415 {
+ width:24px!important;min-width:24px!important;height:28px!important;min-height:28px!important;
+}
+html[data-mode4] .month-detail-header .header-plus415 {margin-left:auto!important}
+html[data-mode4] .habit-progress415 {gap:8px;margin-bottom:12px}
+html[data-mode4] .habit-progress415 .progress-small4 {flex:1;min-width:0}
+html[data-mode4] .list-section-heading409::after {order:1}
+html[data-mode4] .list-section-heading409 .header-plus415 {order:2}
+html[data-mode4] .birthday-person403>.gift-heading415 {
+ width:auto;margin:8px 0 4px 35px;
+}
+html[data-mode4] .card-heading415>.record-head4 {width:auto;min-width:0}
+@media (max-width:375px) {
+ html[data-mode4] #dashboardView .card-heading415 .editorial-label {letter-spacing:.7px;word-spacing:0}
+}
+
+/* 4.1.6 – validated drop targets, precise insertion and touch-friendly labels. */
+[data-move-direct384="true"] .habit-title4,
+[data-drag-list-id] { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.insert-before416 { box-shadow:inset 0 2px 0 var(--brown) !important; }
+.insert-after416 { box-shadow:inset 0 -2px 0 var(--brown) !important; }
+html[data-mode4] .insert-before416 { box-shadow:inset 0 2px 0 var(--dark) !important; }
+html[data-mode4] .insert-after416 { box-shadow:inset 0 -2px 0 var(--dark) !important; }
+[data-nav-drop416].drop-highlight38 { outline-offset:-3px!important; }

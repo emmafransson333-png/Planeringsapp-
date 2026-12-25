@@ -1137,19 +1137,9 @@ function card(
 
     if (preset) {
 
-        h.append(
-
-            btn(
-
-                '+',
-
-                () => create(preset),
-
-                'week-add'
-
-            )
-
-        );
+        const plus=localPlus4(()=>create(preset),'Lägg till uppgift · '+title);
+        plus.classList.add('week-add','header-plus415');
+        h.append(plus);
 
     }
 
@@ -11327,7 +11317,8 @@ function installDrag(){
     let state=null, suppressUntil=0, menuSource=null, menuSuppressUntil=0;
     function cleanup(){
         const q=state;if(!q)return;
-        clearTimeout(q.timer);q.ghost?.remove();
+        clearTimeout(q.timer);clearTimeout(q.scrollTimer);q.ghost?.remove();
+        q.marker?.classList.remove('insert-before416','insert-after416');
         q.highlight?.classList.remove('drop-highlight38');
         q.node.classList.remove('drag-source38','drag-ready384');
         document.body.classList.remove('dragging38');
@@ -11338,7 +11329,7 @@ function installDrag(){
         const node=target.closest('[data-drag-task-id],[data-drag-list-id]');
         if(!node||target.closest('.task-check,.week-check,.comment-button,.task-note-button,.editorial-subtask,.gift38-actions,input,select,textarea,a'))return;
         const button=target.closest('button');
-        if(button&&button!==node&&!button.classList.contains('task-name-button'))return;
+        if(button&&button!==node&&!button.classList.contains('task-name-button')&&!button.classList.contains('habit-title4'))return;
         const category=!!node.dataset.dragListId;
         const t=category?null:dragItems().find(item=>item.id===node.dataset.dragTaskId);
         if(!category&&(!t||!movable38(t)))return;
@@ -11352,7 +11343,7 @@ function installDrag(){
     function move(x,y,id,event){
         const q=state;if(!q||q.id!==id)return;
         const distance=Math.hypot(x-q.x,y-q.y);
-        if(!q.ready){if(distance>9)cleanup();return;}
+        if(!q.ready){if(q.touch){if(distance>9)cleanup();return;}if(distance<5)return;q.ready=true;clearTimeout(q.timer);}
         // A scroll that started before the long press must not turn into a drag.
         if(q.touch&&!q.active&&!event.cancelable){cleanup();return;}
         if(event.cancelable)event.preventDefault();
@@ -11369,35 +11360,60 @@ function installDrag(){
         }
         if(event.cancelable)event.preventDefault();
         q.ghost.style.left=(x+10)+'px';q.ghost.style.top=(y+10)+'px';
-        const hit=document.elementFromPoint(x,y);
-        let target=q.category?hit?.closest('[data-drag-list-id]'):hit?.closest('[data-drop-type]');
-        if(!q.category&&['list-group413','list-picker413'].includes(target?.dataset.dropType)&&!canCategorize413(q.t))target=null;
-        if(q.highlight!==target){q.highlight?.classList.remove('drop-highlight38');q.highlight=target;target?.classList.add('drop-highlight38');}
-        q.neighbor=hit?.closest('[data-drag-task-id]')?.dataset.dragTaskId;
-        if(y<90)window.scrollBy(0,-12);else if(y>innerHeight-100)window.scrollBy(0,12);
+        q.lastX=x;q.lastY=y;updateTarget(q,x,y);
+        scrollEdge(q);
     }
-    function end(id,event){
+    function updateTarget(q,x,y){
+        const hit=document.elementFromPoint(x,y);
+        let target=q.category?(hit?.closest('[data-drag-list-id]')||hit?.closest('[data-list-section409]')):hit?.closest('[data-drop-type]');
+        if(!q.category&&!canDrop416(q.t,target))target=null;
+        if(q.highlight!==target){q.highlight?.classList.remove('drop-highlight38');q.highlight=target;target?.classList.add('drop-highlight38');}
+        q.marker?.classList.remove('insert-before416','insert-after416');q.marker=null;
+        const row=q.category?hit?.closest('[data-drag-list-id]'):hit?.closest('[data-drag-task-id]');
+        q.neighbor=undefined;q.placement='end';
+        if(target&&row&&row!==q.node&&(q.category?row===target:target.contains(row))){
+            const rect=row.getBoundingClientRect();
+            q.placement=Number.isFinite(rect.top)&&Number.isFinite(rect.height)&&y>rect.top+rect.height/2?'after':'before';
+            q.neighbor=q.category?row.dataset.dragListId:row.dataset.dragTaskId;
+            q.marker=row;row.classList.add(q.placement==='after'?'insert-after416':'insert-before416');
+        }else if(row===q.node){q.neighbor=q.category?q.node.dataset.dragListId:q.t.id;q.placement='before';}
+    }
+    function scrollEdge(q){
+        if(q.scrollTimer)return;
+        const step=()=>{
+            q.scrollTimer=null;if(state!==q||!q.active)return;
+            const y=q.lastY,dir=y<90?-1:y>innerHeight-100?1:0;
+            // Do not scroll underneath the navigation while it is a valid target.
+            if(!dir||q.highlight?.dataset.navDrop416)return;
+            window.scrollBy(0,dir*12);updateTarget(q,q.lastX,y);
+            q.scrollTimer=setTimeout(step,36);
+        };
+        if(q.lastY<90||q.lastY>innerHeight-100)step();
+    }
+    function end(id,event,x,y){
         const q=state;if(!q||q.id!==id)return;
+        if(q.active&&Number.isFinite(x)&&Number.isFinite(y))updateTarget(q,x,y);
         cleanup();
         if(!q.active){
             // Preserve a direct date-picker alternative without a visible drag handle.
             if(q.ready&&!q.category&&q.node.dataset.moveDirect384==='true'){
                 if(event.cancelable)event.preventDefault();
                 menuSource=q.node;menuSuppressUntil=Date.now()+450;
-                moveMenu38(q.t);
+                dragMenu416(q.t);
             }
             return;
         }
         suppressUntil=Date.now()+450;if(event.cancelable)event.preventDefault();
         if(!q.highlight)return;
         if(q.category){
-            const a=data.lists.findIndex(l=>l.id===q.node.dataset.dragListId),b=data.lists.findIndex(l=>l.id===q.highlight.dataset.dragListId);
-            if(a>=0&&b>=0&&a!==b)change(()=>{
-                const section=typeof listSection409==='function'?listSection409(data.lists[b]):null;
-                const [l]=data.lists.splice(a,1);if(section)l.section409=section;
-                data.lists.splice(b,0,l);
-            },'Listordning ändrad');
-        }else moveTask(q.t,q.highlight,q.neighbor);
+            const item=data.lists.find(l=>l.id===q.node.dataset.dragListId);
+            const dest=data.lists.find(l=>l.id===q.highlight.dataset.dragListId);
+            const section=dest?listSection409(dest):q.highlight.dataset.listSection409;
+            if(item&&section&&item!==dest)change(()=>{
+                item.section409=section;
+                reorder416(data.lists,item,dest||data.lists.filter(l=>l!==item&&listSection409(l)===section).at(-1),dest?q.placement:'after');
+            });
+        }else moveTask(q.t,q.highlight,q.neighbor,q.placement,q.highlight.contains(q.node));
     }
     // Touch events are handled independently; Safari can cancel pointer events while scrolling.
     document.addEventListener('touchstart',e=>{
@@ -11412,12 +11428,12 @@ function installDrag(){
     document.addEventListener('touchend',e=>{
         if(!state?.touch)return;
         const t=Array.from(e.changedTouches).find(t=>t.identifier===state.id);
-        if(t)end(t.identifier,e);
+        if(t)end(t.identifier,e,t.clientX,t.clientY);
     },{capture:true,passive:false});
     document.addEventListener('touchcancel',cleanup,true);
     document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)begin(e.target,e.clientX,e.clientY,e.pointerId,false);},true);
     document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&!state?.touch)move(e.clientX,e.clientY,e.pointerId,e);},{capture:true,passive:false});
-    document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&!state?.touch)end(e.pointerId,e);},true);
+    document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&!state?.touch)end(e.pointerId,e,e.clientX,e.clientY);},true);
     document.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')cleanup();},true);
     document.addEventListener('click',e=>{
         if(Date.now()<suppressUntil||(Date.now()<menuSuppressUntil&&menuSource?.contains(e.target))){
@@ -11428,9 +11444,9 @@ function installDrag(){
         if(state){e.preventDefault();return;}
         if(!$('popupOverlay').hidden)return;
         const node=e.target.closest('[data-move-direct384="true"]');
-        if(!node||!e.target.closest('.task-name-button'))return;
+        if(!node||!e.target.closest('.task-name-button,.habit-title4'))return;
         const t=dragItems().find(item=>item.id===node.dataset.dragTaskId);
-        if(t&&movable38(t)){e.preventDefault();moveMenu38(t);}
+        if(t&&movable38(t)){e.preventDefault();dragMenu416(t);}
     },true);
     window.addEventListener('scroll',()=>{if(state?.touch&&!state.active)cleanup();},{passive:true});
 }
@@ -13153,7 +13169,7 @@ function syncShopping(){} // Each shopping task owns its checklist.
 function addGroceries(names){change(()=>{for(const text of names.map(x=>x.trim()).filter(Boolean)){if(!groceries().some(t=>!t.completed&&t.text.toLocaleLowerCase('sv')===text.toLocaleLowerCase('sv')))tasks().push(specialTask(text,'Inköp','Matvaror'));}},'Inköpslista uppdaterad');}
 function planShopping(){function store(presetData){closeModal();change(()=>{const items=groceries().filter(t=>!t.completed);tasks().push(specialTask('Handla','Inköp','',{shoppingParent:true,subtasks:items.map(t=>({id:uid(),text:t.text,completed:false})),...presetData}));data.tasks=data.tasks.filter(t=>!items.includes(t));},'Inköp planerat');}modal('När vill du handla?',()=>{const root=$('popupContent');root.append(btn('Idag',()=>store(preset('day',today())),'secondary-button'),btn('Imorgon',()=>store(preset('day',add(today(),1))),'secondary-button'),btn('Valfritt datum',()=>calendarStep('Välj datum',d=>store(preset('day',d)),planShopping),'secondary-button'),btn('Denna veckan',()=>store(preset('week',...week(today()))),'secondary-button'),btn('Denna månaden',()=>store(preset('month',...month(today()))),'secondary-button'),btn('Inget datum',()=>store(preset('none')),'secondary-button'));});}
 function shoppingAdd(t){modal('Lägg till matvara',()=>{const input=specialField($('popupContent'),'Matvara');$('popupFooter').append(btn('Spara',()=>{const names=input.value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;closeModal();change(()=>{t.subtasks=t.subtasks||[];for(const text of names)t.subtasks.push({id:uid(),text,completed:false});t.completed=false;},'Inköp uppdaterat');},'primary-button'));});}
-function groceryCard(){const c=editorialCard('Inköpslista');const input=el('input');input.placeholder='Lägg till matvara';const line=el('div','special-inline grocery37');const submit=()=>{if(input.value.trim())addGroceries(input.value.split(/\n/));};input.onkeydown=e=>{if(e.key==='Enter')submit();};line.append(input,btn('+',submit));c.append(line);const ul=el('ul','task-list');groceries().filter(visible).forEach(t=>ul.append(row(t)));c.append(ul,btn('Planera inköp',planShopping,'secondary-button'));return c;}
+function groceryCard(){const c=editorialCard('Inköpslista');c.dataset.dropType='grocery-sort416';const input=el('input');input.placeholder='Lägg till matvara';const line=el('div','special-inline grocery37');const submit=()=>{if(input.value.trim())addGroceries(input.value.split(/\n/));};input.onkeydown=e=>{if(e.key==='Enter')submit();};line.append(input,btn('+',submit));c.append(line);const ul=el('ul','task-list');groceries().filter(visible).forEach(t=>ul.append(row(t)));c.append(ul,btn('Planera inköp',planShopping,'secondary-button'));return c;}
 const planningItems31=planningItems;planningItems=function(a,b){return planningItems31(a,b).filter(t=>!(t.category==='Inköp'&&t.group==='Matvaror'&&!t.occurrence));};
 const row31=row;row=function(t,compact=false){if(!t.shoppingParent)return row31(t,compact);const r=rowBeforeSubtasks(t,compact);const items=t.subtasks||[];const open=expandedEditorial.has(t.id);r.querySelector('.task-content')?.append(btn(`${items.filter(x=>x.completed).length}/${items.length} ${open?'⌃':'⌄'}`,()=>{open?expandedEditorial.delete(t.id):expandedEditorial.add(t.id);render();},'editorial-link'));if(open){const panel=el('div','editorial-subtasks');for(const sub of items){const line=el('div','editorial-subtask');line.append(btn(sub.completed?'✓':'',()=>change(()=>{sub.completed=!sub.completed;t.completed=items.every(x=>x.completed);},'Inköp uppdaterat'),'week-check'),el('span',sub.completed?'sub-done':'',sub.text));panel.append(line);}panel.append(btn('+ Lägg till matvara',()=>shoppingAdd(t),'editorial-link'));r.append(panel);r.classList.add('has-editorial-subtasks');}return r;};
 const complete31=completeRow;completeRow=function(t){if(t.shoppingParent){change(()=>{t.completed=!t.completed;(t.subtasks||[]).forEach(x=>x.completed=t.completed);},'Inköp uppdaterat');}else complete31(t);};
@@ -14343,8 +14359,10 @@ planningItems=function(a,b){
 };
 const oldMovable4=movable38;
 movable38=function(t){
- const s=t?.sourceId&&tasks().find(x=>x.id===t.sourceId);
- if(s?.cycle4)return !t.completed&&s.cycle4.type!=='daily';
+ if(!t||t.completed||!active34(t)||birthday(t)||t.localOnly4)return false;
+ if(habitDef416(t)||grocery4(t))return true;
+ const s=t.sourceId&&tasks().find(x=>x.id===t.sourceId);
+ if(s?.cycle4)return active34(s)&&s.cycle4.type!=='daily';
  return oldMovable4(t);
 };
 function canCategorize413(t){
@@ -14353,22 +14371,20 @@ function canCategorize413(t){
 function categoryGroups413(l){
  return (l?.groups||[]).filter(g=>l?.id!=='Inköp'||g!=='Matvaror');
 }
-function assignListGroup413(t,category,group='',neighbor){
+function reorder416(arr,item,dest,placement='before'){
+ if(item===dest||!arr.includes(item)||!dest||!arr.includes(dest))return;
+ arr.splice(arr.indexOf(item),1);arr.splice(arr.indexOf(dest)+(placement==='after'?1:0),0,item);
+}
+function assignListGroup413(t,category,group='',neighbor,placement='before'){
  const current=tasks().find(x=>x.id===t?.id);
  if(!canCategorize413(current))return;
  const l=category?list(category):null;
  if(category&&(!l||l.hidden||!l.views4?.some(v=>v.type==='todo')||group&&!categoryGroups413(l).includes(group)))return;
  if(!category&&group)return;
- // Existing purchase tasks are still purchases when choosing a shopping subcategory.
- const dest=tasks().find(x=>x.id===neighbor&&x.category===category&&(x.group||'')===group);
+ const candidates=tasks().filter(x=>canCategorize413(x)&&x.category===category&&(x.group||'')===group);
+ const dest=candidates.find(x=>x.id===neighbor)||(placement==='end'?candidates.filter(x=>x!==current).at(-1):null);
  if(current.category===category&&(current.group||'')===group&&(!dest||dest===current))return;
- change(()=>{
-  current.category=category;
-  current.group=group;
-  if(dest&&dest!==current){
-   const arr=tasks(),from=arr.indexOf(current);arr.splice(from,1);arr.splice(arr.indexOf(dest),0,current);
-  }
- },'Kategori uppdaterad');
+ change(()=>{current.category=category;current.group=group;reorder416(tasks(),current,dest,placement==='end'?'after':placement);});
 }
 function categoryPicker413(t,previous=null){
  if(!canCategorize413(t))return;
@@ -14386,35 +14402,96 @@ function categoryPicker413(t,previous=null){
  chooseList();
 }
 const oldMove4=moveTask;
-moveTask=function(t,target,neighbor){
- const type=target.dataset.dropType,s=t.sourceId&&tasks().find(x=>x.id===t.sourceId);
- if(type==='list-picker413'){categoryPicker413(t);return;}
+function habitDef416(t){return !!t&&!t.occurrence&&recurring4(t)&&!birthday(t)&&active34(t)&&!t.completed;}
+function plain416(t){return !!t&&!t.occurrence&&ordinary(t)&&!recurring4(t)&&!grocery4(t)&&!t.localOnly4&&active34(t)&&!t.completed;}
+function canDrop416(t,target){
+ if(!t||!target||!movable38(t))return false;
+ const d=target.dataset,type=d.dropType,a=d.start||'',b=d.end||a;
+ if(type==='habit-sort416')return habitDef416(t)&&(!d.habitFrequency416||cycleType4(t)===d.habitFrequency416)&&(!d.habitCategory416||t.category===d.habitCategory416);
+ if(habitDef416(t))return type==='list-picker413';
+ if(type==='list-picker413')return canCategorize413(t);
  if(type==='list-group413'){
-  if(canCategorize413(t)&&t.category===target.dataset.listCategory413)assignListGroup413(t,target.dataset.listCategory413,target.dataset.listGroup413||'',neighbor);
-  return;
+  const l=list(d.listCategory413);
+  return canCategorize413(t)&&t.category===d.listCategory413&&!!l&&(!d.listGroup413||categoryGroups413(l).includes(d.listGroup413));
  }
+ if(type==='grocery-sort416')return grocery4(t);
+ if(type==='scoped-sort416')return plain416(t)&&t[d.scopeField416]===d.scopeId416;
+ if(type==='date-picker416')return plain416(t)||!!t.occurrence;
+ if(type==='undated-nav416')return plain416(t)&&t.category!=='Aktiviteter';
+ if(type==='dashboard-day416')return canDrop416(t,{dataset:{dropType:'day',start:today(),end:today()}});
+ if(type==='sort')return plain416(t);
+ if(!['none','day','week','month','range'].includes(type)||type!=='none'&&(!a||!b||b<a))return false;
+ if(t.occurrence){
+   const source=tasks().find(x=>x.id===t.sourceId);
+   if(!source||!active34(source)||type==='none')return false;
+   if(type==='day'){
+    if(a<today()||a<cycleStart4(source))return false;
+    if(t.occurrence==='habit')return a>=t.periodStart&&a<=t.periodEnd;
+    return t.occurrence==='routine';
+   }
+   if(a>t.periodEnd||b<t.periodStart)return false;
+   return source.cycle4||t.occurrence==='routine'||(type==='week'&&source.goal?.type==='weekly'||type==='month'&&source.goal?.type==='monthly')&&a===t.periodStart;
+ }
+ return plain416(t)&&(t.category!=='Aktiviteter'||type==='day')&&!(t.shoppingParent&&type==='none'&&d.purchase4==='no');
+}
+function dragMenu416(t){
+ if(habitDef416(t)){trackerDetail4(t);return;}
+ if(grocery4(t)){edit(t);return;}
+ moveMenu38(t);
+}
+function habitCategory416(t){
+ modal('Flytta vana till lista',()=>options([
+  ['Utan kategori',()=>{closeModal();change(()=>{t.category='';t.group='';});}],
+  ...categories4().filter(l=>l.views4?.some(v=>v.type==='habit')).map(l=>[l.name,()=>{closeModal();change(()=>{t.category=l.id;t.group='';});}])
+ ]));
+}
+moveTask=function(t,target,neighbor,placement='before',sameCard=false){
+ if(!canDrop416(t,target))return;
+ const d=target.dataset,type=d.dropType,s=t.sourceId&&tasks().find(x=>x.id===t.sourceId);
+ if(type==='list-picker413'){habitDef416(t)?habitCategory416(t):categoryPicker413(t);return;}
+ if(type==='date-picker416'){moveMenu38(t);return;}
+ if(type==='undated-nav416'){
+  moveTask(t,{dataset:{dropType:'none',start:'',end:''}});
+  view='drafts';navigateTo('planning');return;
+ }
+ if(type==='dashboard-day416'){
+  moveTask(t,{dataset:{dropType:'day',start:today(),end:today()}});
+  navigateTo('dashboard');return;
+ }
+ if(type==='list-group413'){assignListGroup413(t,d.listCategory413,d.listGroup413||'',neighbor,placement);return;}
+ const sort=filter=>{
+   const candidates=tasks().filter(filter),dest=candidates.find(x=>x.id===neighbor)||(placement==='end'?candidates.filter(x=>x!==t).at(-1):null);
+   if(dest&&dest!==t)change(()=>reorder416(tasks(),t,dest,placement==='end'?'after':placement));
+ };
+ if(type==='habit-sort416'){sort(x=>habitDef416(x)&&(!d.habitFrequency416||cycleType4(x)===d.habitFrequency416)&&(!d.habitCategory416||x.category===d.habitCategory416));return;}
+ if(type==='grocery-sort416'){sort(x=>grocery4(x)&&active34(x)&&!x.completed);return;}
+ if(type==='scoped-sort416'){sort(x=>plain416(x)&&x[d.scopeField416]===d.scopeId416);return;}
  if(s?.cycle4){
-   if(t.completed)return;
-   const dest=target.dataset.start;
-   if(type==='day'&&dest>=today()&&dest>=t.periodStart&&dest<=t.periodEnd){
-     change(()=>{s.plannedSlots||={};s.plannedSlots[t.logKey+':'+t.slot]=dest;});
-   }else if(['week','month','range'].includes(type)&&dest<=t.periodEnd&&target.dataset.end>=t.periodStart){
-     change(()=>delete s.plannedSlots?.[t.logKey+':'+t.slot]);
-   }else if(type!=='sort')alert('Välj en dag inom vanans period.');
+   const dest=d.start;
+   if(type==='day')change(()=>{s.plannedSlots||={};s.plannedSlots[t.logKey+':'+t.slot]=dest;});
+   else change(()=>delete s.plannedSlots?.[t.logKey+':'+t.slot]);
+   if(page==='dashboard'&&type==='day'){dashboardDate=dest;dashboardMonth=dest;render();}
+   if(page==='planning'&&view==='month'&&type==='day'){anchor=dest;selected=dest;render();}
    return;
  }
- if(!t.occurrence&&ordinary(t)&&type==='none'&&Object.hasOwn(target.dataset,'purchase4')){
-  const wants=target.dataset.purchase4==='yes';
-  if(wants!==purchase4(t)){
-   change(()=>{Object.assign(t,preset('none'));t.time='';t.category=wants?'Inköp':'';t.group='';});
-   return;
-  }
- }
- if(page==='dashboard'&&type==='day'&&target.dataset.start){dashboardDate=target.dataset.start;dashboardMonth=dashboardDate;}
- oldMove4(t,target,neighbor);
+ if(t.occurrence){oldMove4(t,target,neighbor);if(type==='day'&&page==='planning'&&view==='month'){anchor=d.start;selected=d.start;render();}return;}
+ if(type==='sort'){sort(x=>plain416(x)&&x.category===t.category);return;}
+ const a=d.start||'',b=d.end||a;
+ if(sameCard&&type==='week'&&['range','week'].includes(t.dateType)&&overlap(t,a,b)){sort(x=>plain416(x)&&['range','week'].includes(x.dateType)&&overlap(x,a,b));return;}
+ if(sameCard&&type==='month'&&t.dateType==='month'&&overlap(t,a,b)){sort(x=>plain416(x)&&x.dateType==='month'&&overlap(x,a,b));return;}
+ const categoryChanged=type==='none'&&Object.hasOwn(d,'purchase4')&&(d.purchase4==='yes')!==purchase4(t);
+ const candidates=tasks().filter(x=>plain416(x)&&x.dateType===type&&x.startDate===a&&x.endDate===b&&(type!=='none'||purchase4(x)===(Object.hasOwn(d,'purchase4')?d.purchase4==='yes':purchase4(t))));
+ const dest=candidates.find(x=>x.id===neighbor)||(placement==='end'?candidates.filter(x=>x!==t).at(-1):null);
+ if(page==='dashboard'&&type==='day'){dashboardDate=a;dashboardMonth=a;}
+ if(page==='planning'&&view==='month'&&type==='day'){anchor=a;selected=a;}
+ change(()=>{
+  Object.assign(t,preset(type,a,b),{time:type==='day'?t.time||'':''});
+  if(categoryChanged){t.category=d.purchase4==='yes'?'Inköp':'';t.group='';}
+  reorder416(tasks(),t,dest,placement==='end'?'after':placement);
+ });
 };
 dragItems=function(){
- if(page==='dashboard'){const [a,b]=month(dashboardMonth);return [...new Map([...planningItems(week(a)[0],week(b)[1]),...planningItems(dashboardDate,dashboardDate),...liveUndated4()].map(t=>[t.id,t])).values()];}
+ if(page==='dashboard'){const [a,b]=month(dashboardMonth);return [...new Map([...planningItems(week(a)[0],week(b)[1]),...planningItems(dashboardDate,dashboardDate),...liveUndated4(),...habits4()].map(t=>[t.id,t])).values()];}
  if(page==='planning'){
    if(view==='drafts')return liveUndated4();
    const [a,b]=view==='day'?[anchor,anchor]:view==='week'?week(anchor):[week(month(anchor)[0])[0],week(month(anchor)[1])[1]];
@@ -14423,14 +14500,35 @@ dragItems=function(){
  return tasks();
 };
 
+const rowBefore416=row;
+row=function(t,compact=false){
+ const r=rowBefore416(t,compact);
+ if(movable38(t)&&(plain416(t)||t.occurrence||grocery4(t)||habitDef416(t))){
+  r.dataset.dragTaskId=t.id;r.dataset.moveDirect384='true';
+ }else{delete r.dataset.dragTaskId;delete r.dataset.moveDirect384;}
+ return r;
+};
 function localPlus4(fn,label='Lägg till uppgift'){
  const b=btn('',fn,'local-plus4');b.append(icon('plus'));b.setAttribute('aria-label',label);return b;
+}
+// A clean right-aligned plus, in the same row as the relevant heading.
+function headerPlus415(fn,label){
+ const b=localPlus4(fn,label);b.classList.add('header-plus415');return b;
+}
+function cardPlus415(c,fn,label='Lägg till uppgift',heading=null){
+ const h=heading||Array.from(c.children).find(n=>n.tagName==='H3');
+ if(!h)throw new Error('Kortet saknar rubrik');
+ const row=el('div','card-heading415');
+ c.insertBefore(row,h);row.append(h,headerPlus415(fn,label));
+ c.classList.add('has-header-plus415');
+ return row;
 }
 function rows4(root,items,compact=false){for(const t of items)root.append(row(t,compact));}
 function undatedCard4(buy,items=liveUndated4().filter(t=>purchase4(t)===buy)){
  const c=editorialCard(buy?'Inköp':'Att göra');c.classList.add('undated-panel4');
  Object.assign(c.dataset,{dropType:'none',start:'',end:'',purchase4:buy?'yes':'no'});
- const r=el('div','undated-rows4');rows4(r,items,true);c.append(r,localPlus4(()=>taskEntry4({...preset('none'),...(buy?{category:'Inköp'}:{})}),buy?'Lägg till inköp':'Lägg till uppgift utan datum'));
+ const r=el('div','undated-rows4');rows4(r,items,true);c.append(r);
+ cardPlus415(c,()=>taskEntry4({...preset('none'),...(buy?{category:'Inköp'}:{})}),buy?'Lägg till inköp':'Lägg till uppgift utan datum');
  return c;
 }
 function undatedSection4(){
@@ -14445,7 +14543,9 @@ renderDay=function(){
  root.querySelectorAll('.undated-section4,.local-plus4').forEach(x=>x.remove());
  Object.assign(paper.dataset,{dropType:'day',start:anchor,end:anchor});
  Object.assign($('taskList').dataset,{dropType:'day',start:anchor,end:anchor});
- paper.append(localPlus4(()=>taskEntry4(preset('day',anchor))));
+ const header=paper.querySelector('.day-paper-header');
+ header.classList.add('day-heading415');header.append(headerPlus415(()=>taskEntry4(preset('day',anchor)),'Lägg till uppgift för vald dag'));
+ paper.classList.add('has-header-plus415');
  $('quickAddButtons').hidden=true;root.append(undatedSection4());
 };
 const oldWeek4=renderWeek;
@@ -14476,7 +14576,7 @@ dashboardRender=function(){
  todo.append(el('p','editorial-description',full(d)));
  const ul=el('ul','task-list');rows4(ul,items.filter(visible));todo.append(ul);
  if(!items.some(visible))todo.append(el('p','empty37','Klart!'));
- todo.append(localPlus4(()=>taskEntry4(preset('day',d))));cards.set('Dagens uppgifter',todo);
+ cardPlus415(todo,()=>taskEntry4(preset('day',d)),'Lägg till uppgift för vald dag');cards.set('Dagens uppgifter',todo);
  const cal=el('section','editorial-card dashboard-calendar'),[a,b]=month(dashboardMonth);
  cal.append(nav(fmt(a,{month:'long'}),n=>{const x=parse(a);dashboardMonth=date(new Date(x.getFullYear(),x.getMonth()+n,1));render();}));
  cal.querySelector('.period-title').replaceChildren(el('span','dashboard-month405',fmt(a,{month:'long'})),el('small','year37',String(parse(a).getFullYear())));
@@ -14497,6 +14597,7 @@ dashboardRender=function(){
  const [wa,wb]=week(d);
  const habits=editorialCard('Veckans vanor');habits.classList.add('dashboard-habits401');
  const relevant=tasks().filter(t=>recurring4(t)&&active34(t)&&cycleStart4(t)<=d&&['daily','weekly','biweekly','weekdays'].includes(cycleType4(t)));
+ habits.dataset.dropType='habit-sort416';
  for(const t of relevant){
   const p=cycleType4(t)==='biweekly'?cyclePeriod4('biweekly',d,cycleStart4(t)):[wa,wb];
   const target=t.cycle4?target4(t,...p,false):t.habit?habitTarget(t,...p):1;
@@ -14509,10 +14610,11 @@ dashboardRender=function(){
   },'week-check'+(marked?' checked':''));
   check.disabled=d>today()||d<cycleStart4(t)||(!daily&&n>=target)||(t.goal?.type==='weekdays'&&!(t.goal.days||[]).includes(parse(d).getDay()));
   check.setAttribute('aria-label','Registrera '+t.text+' · '+short(d));check.setAttribute('aria-pressed',String(marked));
+  line.dataset.dragTaskId=t.id;line.dataset.moveDirect384='true';
   line.append(check,btn(t.text,()=>trackerDetail4(t),'task-name-button'),el('span','habit-count38',n+'/'+target));
   habits.append(line,progressBar4(n,target));
  }
- if(habits.children.length>1||!prefs().hideEmpty4){if(habits.children.length===1)habits.append(el('p','empty37','Inga vanor'));cards.set('Veckans vanor',habits);}
+ if(habits.children.length>1||!prefs().hideEmpty4){if(habits.children.length===1)habits.append(el('p','empty37','Inga vanor'));cardPlus415(habits,()=>taskEntry4({habit:true}),'Lägg till vana');cards.set('Veckans vanor',habits);}
  const birthdays=editorialCard('Födelsedagar');
  const upcoming=tasks().filter(t=>birthday(t)&&t.startDate&&active34(t)).map(t=>({t,d:nextBirthday(t)})).filter(x=>diff(today(),x.d)<=prefs().birthdayDays4).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,2);
  for(const {t,d} of upcoming){
@@ -14520,7 +14622,7 @@ dashboardRender=function(){
   const info=el('div');info.append(btn(t.text,()=>openBirthdayGifts38(t),'task-name-button'),el('div','editorial-description',birthdayCountdown403(d)));
   line.append(day,info);birthdays.append(line);
  }
- if(upcoming.length||!prefs().hideEmpty4){if(!upcoming.length)birthdays.append(el('p','empty37','Inga kommande födelsedagar'));cards.set('Födelsedagar',birthdays);}
+ if(upcoming.length||!prefs().hideEmpty4){if(!upcoming.length)birthdays.append(el('p','empty37','Inga kommande födelsedagar'));cardPlus415(birthdays,addBirthday381,'Lägg till födelsedag');cards.set('Födelsedagar',birthdays);}
  for(const [key,buy] of [['Att göra utan datum',false],['Inköp utan datum',true]]){
   const items=liveUndated4().filter(t=>purchase4(t)===buy);
   if(liveUndated4().length||!prefs().hideEmpty4){const c=undatedCard4(buy,items);c.querySelector('h3').textContent=buy?'Inköp · utan datum':'Att göra · utan datum';cards.set(key,c);}
@@ -14557,7 +14659,7 @@ function dates4(title,callback,previous,allowCycle=false){
 }
 const freqNames4={daily:'Dagligen',weekly:'Varje vecka',biweekly:'Varannan vecka',monthly:'Varje månad',quarterly:'Varje kvartal','half-yearly':'Varje halvår',yearly:'Varje år'};
 for(let n=2;n<=50;n++)freqNames4['years-'+n]=({2:'Vartannat år',3:'Vart tredje år',4:'Vart fjärde år',5:'Vart femte år',6:'Vart sjätte år'})[n]||'Var '+n+':e år';
-function cycleWizard4(item,done,previous){
+function cycleWizard4(item,done,previous,initialType=null){
  const types=Object.keys(freqNames4).filter(t=>!yearsInterval409(t)||yearsInterval409(t)<=3),c={...(item.cycle4||{}),type:item.cycle4?.type||'daily',count:item.cycle4?.count||1};
  const choose=type=>{c.type=type;c.count=1;c.days=[];if(type==='daily')start();else amount();};
  const customYears=()=>modal('Hur många år mellan tillfällena?',()=>{
@@ -14597,7 +14699,7 @@ function cycleWizard4(item,done,previous){
    ['Valfritt datum',()=>calendarStep('Välj startdatum',d=>commit(d),start)]
   ]),day?frequency:(['weekly','biweekly'].includes(c.type)&&c.count<=7?placement:amount));
  };
- frequency();
+ if(initialType&&Object.hasOwn(freqNames4,initialType))choose(initialType);else frequency();
 }
 function taskEntry4(p={}){
  let names=[],items=[],index=0;
@@ -14627,7 +14729,7 @@ function taskEntry4(p={}){
  }
  function dateQuestion(item,previous){
   const finish=item=>{items.push(item);index++;category();};
-  if(p.habit||p.repeat)return cycleWizard4(item,finish,previous);
+  if(p.habit||p.repeat)return cycleWizard4(item,finish,previous,p.frequency415);
   if(Object.hasOwn(p,'dateType'))return finish({...item,...preset(p.dateType,p.startDate,p.endDate)});
   const chooseDate=()=>dateQuestion(item,previous);
   dates4('När ska det göras?',when=>when.cycleRequest4?cycleWizard4(item,finish,chooseDate):finish({...item,...when}),previous,true);
@@ -14765,13 +14867,18 @@ function trackerCells4(t,type,ref=today()){
  return c;
 }
 function habitOverview4(root,items,category=''){
- root.append(currentProgress4(items));
+ const addOptions={habit:true,...(category?{category}:{})};
+ const progress=currentProgress4(items);progress.classList.add('habit-progress415');
+ progress.append(headerPlus415(()=>taskEntry4(addOptions),'Lägg till vana'));root.append(progress);
  for(const [type,title] of Object.entries(freqNames4)){
    const filtered=items.filter(t=>cycleType4(t)===type);
    if(!filtered.length)continue;
    const card=editorialCard(title);
+   Object.assign(card.dataset,{dropType:'habit-sort416',habitFrequency416:type,habitCategory416:category});
+   cardPlus415(card,()=>taskEntry4({...addOptions,frequency415:type}),'Lägg till vana · '+title);
    for(const t of filtered){
     const r=el('div','habit-row4'),name=el('div','habit-name404');
+    r.dataset.dragTaskId=t.id;r.dataset.moveDirect384='true';
     name.append(btn(t.text,()=>trackerDetail4(t),'habit-title4'));
     if(cycleStart4(t)>today()){
      r.classList.add('upcoming404');
@@ -14785,7 +14892,7 @@ function habitOverview4(root,items,category=''){
  }
  const other=items.filter(t=>!Object.hasOwn(freqNames4,cycleType4(t)));
  if(other.length){const c=editorialCard('Övriga vanor');other.forEach(t=>c.append(btn(t.text,()=>trackerDetail4(t),'editorial-link')));root.append(c);}
- root.append(btn('+ Lägg till vana',()=>taskEntry4({habit:true,...(category?{category}:{})}),'list-add381'));
+
 }
 let statistics4=false,statsRange4='week',statsDate4=today();
 function statsPeriod4(d){return statsRange4==='week'?week(d):statsRange4==='month'?month(d):year(d);}
@@ -14923,7 +15030,7 @@ function listTodo4(root,l,items=listTasks(l.id)){
   const c=editorialCard(group||(shopping?'Övriga inköp':'Att göra'));
   Object.assign(c.dataset,{dropType:'list-group413',listCategory413:l.id,listGroup413:group});
   rows4(c,all.filter(t=>(group?t.group===group:!groups.includes(t.group))&&visible(t)));
-  c.append(localPlus4(()=>taskEntry4({category:l.id,group})));root.append(c);
+  cardPlus415(c,()=>taskEntry4({category:l.id,group}),'Lägg till uppgift · '+(group||(shopping?'Övriga inköp':'Att göra')));root.append(c);
  }
 }
 function genericStore4(store,l){return (data[store][l.id]||=[]);}
@@ -14956,7 +15063,7 @@ function genericRecords4(root,l,type){
   }
   c.append(r);
  }
- c.append(localPlus4(()=>simpleRecordEditor4(l,store,null,type)));root.append(c);
+ cardPlus415(c,()=>simpleRecordEditor4(l,store,null,type),'Lägg till '+(type==='check'?'checklistepunkt':'i samling'));root.append(c);
 }
 function genericPeople4(root,l){
  const people=genericStore4('people4',l);
@@ -14967,8 +15074,9 @@ function genericPeople4(root,l){
   h.append(el('strong','',person.name),icon(open?'chevron-up':'chevron-down'));c.append(h);
   if(open){
    if(person.note)c.append(el('p','special-notes',person.note));
+   Object.assign(c.dataset,{dropType:'scoped-sort416',scopeField416:'personId4',scopeId416:person.id});
    rows4(c,tasks().filter(t=>t.personId4===person.id&&active34(t)&&visible(t)&&ordinary(t)));
-   c.append(localPlus4(()=>taskEntry4({defaultCategory:l.id,personId4:person.id})),btn('Redigera person',()=>simpleRecordEditor4(l,'people4',person,'person'),'editorial-link'));
+   cardPlus415(c,()=>taskEntry4({defaultCategory:l.id,personId4:person.id}),'Lägg till uppgift för '+person.name,h);c.append(btn('Redigera person',()=>simpleRecordEditor4(l,'people4',person,'person'),'editorial-link'));
   }
   root.append(c);
  }
@@ -15036,7 +15144,7 @@ function tripRecords4(c,p,kind){
    }
   }
  }
- c.append(localPlus4(()=>tripRecordEditor4(p,kind)));
+ cardPlus415(c,()=>tripRecordEditor4(p,kind),'Lägg till '+({packing4:'i packlistan',bookings4:'bokning',places4:'plats'}[kind]||'uppgift'),Array.from(c.children).find(x=>x.classList.contains('record-head4')));
 }
 function projectView4(root,l){
  const trip=l.id==='Resor',items=trip?specialData().trips:genericStore4('projects4',l);
@@ -15052,7 +15160,7 @@ function projectView4(root,l){
   if(open){
    const section=tripTab4.get(p.id)||'todo';
    if(trip)tabs4(c,[['todo','Att göra'],['packing4','Packlista'],['bookings4','Bokningar'],['places4','Platser']],section,v=>{tripTab4.set(p.id,v);render();});
-   if(!trip||section==='todo'){rows4(c,todos.filter(visible));c.append(localPlus4(()=>taskEntry4({defaultCategory:l.id,...(trip?{tripId:p.id}:{projectId4:p.id})})));}
+   if(!trip||section==='todo'){Object.assign(c.dataset,{dropType:'scoped-sort416',scopeField416:trip?'tripId':'projectId4',scopeId416:p.id});rows4(c,todos.filter(visible));cardPlus415(c,()=>taskEntry4({defaultCategory:l.id,...(trip?{tripId:p.id}:{projectId4:p.id})}),'Lägg till uppgift · '+p.name,h);}
    else{
     // Older trip rows are preserved and remain accessible as checklist rows.
     const legacy=related.filter(t=>t.group===(section==='packing4'?'Packlista':section==='bookings4'?'Bokningar':'Platser'));
@@ -15097,12 +15205,12 @@ function giftPersonCard4(person,grouped=false){
  }
  c.append(h);
  if(open){
-  c.append(el('h4','editorial-label','Presenter'));
+  const giftHeading=el('h4','editorial-label','Presenter');c.append(giftHeading);
+  cardPlus415(c,()=>giftEditor38('birthday',person),'Lägg till present',giftHeading).classList.add('gift-heading415');
   for(const gift of items){
    const r=el('div','gift38-row'),check=btn(gift.completed?'✓':'',()=>giftToggle38(gift),'week-check'+(gift.completed?' checked':''));check.setAttribute('aria-label','Bocka av '+gift.text);
    r.append(check,btn(gift.text,()=>modal(gift.text,()=>options([['Redigera present',()=>giftEditor38('birthday',person,gift)],['Planera inköp',()=>giftPurchase38('birthday',person,gift)]])),'task-name-button'+(gift.completed?' record-done4':'')));c.append(r);
   }
-  c.append(localPlus4(()=>giftEditor38('birthday',person),'Lägg till present'));
   if(person.task)c.append(btn('Redigera födelsedag',()=>edit(person.task),'editorial-link'));
   else c.append(btn('Redigera namn',()=>field('Namn',person.name,v=>{closeModal();change(()=>{const p=data.giftOnly4.find(x=>x.id===person.id);if(p)p.name=v;});},()=>openList('Födelsedagar')),'editorial-link'));
  }
@@ -15223,7 +15331,7 @@ renderListsHome=function(){
   const entries=visibleLists.filter(l=>listSection409(l)===key);
   if(!entries.length)continue;
   const section=el('section','list-section409');section.dataset.listSection409=key;
-  const header=el('div','list-section-heading409');header.append(el('h3','',title));section.append(header);
+  const header=el('div','list-section-heading409');header.append(el('h3','',title),headerPlus415(()=>editList(null,key),'Ny lista · '+title));section.append(header);
   const cards=el('div','editorial-list-grid');
   for(const l of entries){
    const c=categoryCard(l);c.dataset.dragListId=l.id;
@@ -15232,7 +15340,7 @@ renderListsHome=function(){
   }
   section.append(cards);grid.append(section);
  }
- const add=btn('+ Ny lista',()=>editList(),'list-add381 new-list409');grid.append(add);
+ if(!visibleLists.length)grid.append(btn('+ Ny lista',()=>editList(),'list-add381 new-list409'));
  $('calendarLists').hidden=true;$('allTasksButton').hidden=false;for(const h of $('listsHome').querySelectorAll(':scope > h2'))h.hidden=true;
 };
 /* Settings and global search. */
@@ -15308,11 +15416,11 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.1.4 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.1.6 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
   if(typeof getComputedStyle==='function'){
-   const html=document.documentElement.dataset.release414||'äldre',css=getComputedStyle(document.documentElement).getPropertyValue('--app-release414').trim().replace(/["']/g,'')||'äldre';
-   const same=html==='4.1.4'&&css==='4.1.4';
-   c.append(el('p','editorial-description version-check414',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.1.4). Uppdatera sidan eller kontrollera filerna på GitHub.'));
+   const html=document.documentElement.dataset.release416||'äldre',css=getComputedStyle(document.documentElement).getPropertyValue('--app-release416').trim().replace(/["']/g,'')||'äldre';
+   const same=html==='4.1.6'&&css==='4.1.6';
+   c.append(el('p','editorial-description version-check416',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.1.6). Uppdatera sidan eller kontrollera filerna på GitHub.'));
   }
   r.append(c);
  }]];
@@ -15376,6 +15484,7 @@ render=function(){
  icons();
 };
 $('listsNav').dataset.dropType='list-picker413';
+for(const [id,type] of [['dashboardNav','dashboard-day416'],['planningNav','date-picker416'],['routinesNav','undated-nav416'],['listsNav','list-picker413']])Object.assign($(id).dataset,{dropType:type,navDrop416:'true'});
 $('routinesNav').onclick=()=>{view='drafts';navigateTo('planning');};
 $('planningNav').onclick=()=>{if(view==='drafts')view='day';navigateTo('planning');};
 $('settingsButton').onclick=()=>{settingsSection4='';navigateTo('settings');};
