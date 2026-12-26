@@ -6965,8 +6965,8 @@ html[data-mode4] #popupContent .entry-hint418 {
  text-align:left;margin:3px 0 0;padding:0 2px;letter-spacing:0;
 }
 
-/* 4.2.0 – lighter visual hierarchy, compact cards, local wellness tracking. */
-:root {--app-release420:"4.2.0"}
+/* 4.2.1 – lighter visual hierarchy, compact cards, local wellness tracking. */
+:root {--app-release420:"4.2.2"}
 html[data-mode4] {--surface-shadow420:0 3px 12px color-mix(in srgb,var(--shadow4) 20%,transparent)}
 html[data-mode4] .editorial-card,
 html[data-mode4] .day-paper,
@@ -7109,3 +7109,88 @@ html[data-mode4] .step-goal-input420{width:100px!important;max-width:40%;text-al
  html[data-mode4] .well-pair420>.well-card420{padding:9px!important}
  html[data-mode4] .mood-face420{width:24px;height:24px}
 }
+
+/* 4.2.1 – align equal-height cards at the top; unify the planning and settings rows. */
+html[data-mode4] #dashboardView .dashboard-undated420 > .undated-panel4 {
+ display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+}
+html[data-mode4] #dashboardView .dashboard-undated420 .dashboard-body405 {
+ flex:1 1 auto;justify-content:flex-start;align-items:stretch;min-height:0;
+}
+html[data-mode4] #dashboardView .dashboard-undated420 .undated-rows4 {
+ flex:0 0 auto;margin:0;
+}
+/* These headings already have a full-width divider; do not add a second one. */
+html[data-mode4] #weekView .week-card-header .week-card-title,
+html[data-mode4] #monthView .month-detail-header :is(h3,.month-detail-title) {
+ text-decoration:none!important;
+}
+/* Preserve the grouped two-column list view but align icons and names consistently. */
+html[data-mode4] #categoryGrid .list-section409 .category-card {
+ display:flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:9px!important;padding:12px!important;text-align:left!important;
+ min-height:69px;
+}
+html[data-mode4] #categoryGrid .list-section409 .category-name {
+ flex:1 1 auto;min-width:0;max-width:100%;text-align:left;
+ overflow-wrap:anywhere;white-space:normal;
+}
+html[data-mode4] #categoryGrid .list-section409 .list-icon420 {
+ flex:0 0 22px;align-self:center;
+}
+/* One row per setting: fixed icon/chevron, flexible title and optional value. */
+html[data-mode4] #settingsView .settings-group420 .settings-nav4 {
+ display:grid!important;
+ grid-template-columns:18px minmax(0,1fr) minmax(0,max-content) 16px;
+ align-items:center!important;justify-content:stretch!important;
+ gap:8px;min-height:44px;padding:8px 1px!important;
+}
+html[data-mode4] #settingsView .settings-group420 .settings-nav4 > span {
+ grid-column:2;min-width:0;overflow-wrap:anywhere;text-align:left;
+}
+html[data-mode4] #settingsView .settings-group420 .settings-nav4 > .settings-detail420 {
+ grid-column:3;max-width:86px;min-width:0;text-align:right;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-mode4] #settingsView .settings-group420 .settings-nav4 > svg:last-child {
+ grid-column:4;grid-row:1;justify-self:center;align-self:center;
+}
+html[data-mode4] #settingsView .settings-group420 .settings-nav4 > svg:first-child {
+ grid-column:1;grid-row:1;
+}
+@media (max-width:360px) {
+ html[data-mode4] #settingsView .settings-group420 .settings-nav4 {gap:6px}
+ html[data-mode4] #settingsView .settings-group420 .settings-nav4 > .settings-detail420 {max-width:70px}
+}
+
+/* 4.2.2 – native date controls must fit within mobile popups, including iOS Safari. */
+html[data-mode4] #popupContent input[type="date"] {
+ display:block!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;margin-inline:0!important;
+ -webkit-appearance:none;appearance:none;
+ min-height:46px;line-height:1.35;
+}
+html[data-mode4] #popupContent .date-field422 {
+ display:block;width:100%;max-width:100%;min-width:0;
+ box-sizing:border-box;overflow:hidden;
+ border:1px solid var(--border);border-radius:8px;
+ background:var(--light);
+}
+html[data-mode4] #popupContent .date-field422 > input[type="date"] {
+ border:0!important;border-radius:0!important;
+ background:transparent!important;
+ padding:12px 10px!important;
+ text-align:center;
+}
+html[data-mode4] #popupContent input[type="date"]::-webkit-date-and-time-value {
+ text-align:center;margin:0;min-height:1.35em;
+}
+html[data-mode4] #popupContent input[type="date"]::-webkit-datetime-edit {
+ min-width:0;padding:0;
+}
+html[data-mode4=dark] #popupContent input[type="date"] {color-scheme:dark}
+html[data-mode4=light] #popupContent input[type="date"] {color-scheme:light}
+html[data-mode4] #popupContent .date-field422:focus-within {border-color:var(--brown)}
+html[data-mode4] #popupContent .date-field422 > input:focus-visible {outline:none!important}
