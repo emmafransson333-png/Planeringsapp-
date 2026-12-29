@@ -11817,7 +11817,7 @@ habitSquare = function(t, s, compact = false) {
 
 function isoWeekNumber(s) {
 
-    const d = new Date(s + 'T12:00:00Z');
+    const d = new Date(s + 'T00:00:00Z');
 
     d.setUTCDate(
         d.getUTCDate() + 4 -
@@ -14406,35 +14406,97 @@ function count4(t,a,b){
  if(t.cycle4||t.habit)return Object.entries(t.logs||{}).reduce((n,[k,v])=>n+(k>=a&&k<=b?Math.max(0,Number(v)||0):0),0);
  return routinePeriods(t,a,b).filter(p=>p.start>=a&&p.start<=b&&isLogged(t,p.key)).length;
 }
-function cycleSlots4(t,a,b){
- const c=t.cycle4, type=c.type, out=[];
- const first=cyclePeriod4(type,a,c.start);
- for(let start=first[0],guard=0;start<=b&&guard++<4000;){
-   const end=cyclePeriod4(type,start,c.start)[1];
-   if(end>=c.start&&cycleActive409(type,start,c.start)&&!(type==='daily'&&c.days?.length&&!c.days.includes(parse(start).getDay()))){
-    const n=Math.max(1,Math.min(366,Number(c.count)||1));
-    const validStart=start<c.start?c.start:start;
-    const logged=dateArray(validStart,end).flatMap(d=>Array(Math.min(n,habitCount(t,d))).fill(d)).slice(0,n);
-    const slots=Array.from({length:n},(_,i)=>{const planned=t.plannedSlots?.[start+':'+i];return {i,scheduled:planned>=validStart&&planned<=end?planned:undefined};});
-    if(c.days?.length&&['weekly','biweekly'].includes(type)){
-     const dates=dateArray(validStart,end).filter(d=>c.days.includes(parse(d).getDay()));
-     slots.forEach((s,i)=>{s.scheduled||=dates[i];});
-    }
-    for(const s of slots){const ix=logged.indexOf(s.scheduled);if(ix>=0)s.logged=logged.splice(ix,1)[0];}
-    for(const s of slots.filter(s=>!s.logged&&!s.scheduled))s.logged=logged.shift();
-    for(const s of slots.filter(s=>!s.logged))s.logged=logged.shift();
-    for(const s of slots){
-     const day=s.logged||s.scheduled||(type==='daily'?start:null);
-     const dt=day?'day':type==='weekly'?'week':type==='monthly'?'month':'range';
-     const x=day||validStart,y=day||end;
-     if(y<a||x>b||(!s.logged&&y<today()))continue;
-     const v=data.vacation35;if(v?.ids?.includes(t.id)&&x>=v.start&&y<=v.end&&!s.logged)continue;
-     out.push({...t,...preset(dt,x,y),id:t.id+':'+start+':'+s.i,sourceId:t.id,occurrence:'habit',logKey:start,logDate:s.logged,completed:!!s.logged,habit:false,repeat:false,cycle4:undefined,rolloverCount:0,periodStart:validStart,periodEnd:end,slot:s.i,time:''});
-    }
-   }
-   start=add(end,1);
+// Calendar rules use local calendar dates, not elapsed milliseconds (DST-safe).
+const weekdays424=['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'];
+const ordinal424={1:'Första',2:'Andra',3:'Tredje',4:'Fjärde','-1':'Sista'};
+function hasFixed424(t){return !!(t.cycle4?.schedule424?.length||(['weekly','biweekly'].includes(t.cycle4?.type)&&t.cycle4?.days?.length));}
+function ruleDate424(rule,start){
+ const x=parse(start),m=x.getMonth()+Number(rule.month||0),y=x.getFullYear();
+ const last=new Date(y,m+1,0).getDate();
+ if(rule.kind==='day')return date(new Date(y,m,rule.day===-1?last:Math.max(1,Math.min(last,Number(rule.day)||1))));
+ const w=Number(rule.weekday),n=Number(rule.ordinal);
+ if(n===-1){const end=new Date(y,m,last);return date(new Date(y,m,last-((end.getDay()-w+7)%7)));}
+ const first=new Date(y,m,1);
+ return date(new Date(y,m,1+(w-first.getDay()+7)%7+7*(n-1)));
+}
+function cyclePlan424(t,start,end){
+ const c=t.cycle4,type=c.type,n=Math.max(1,Math.min(366,Math.floor(Number(c.count)||1)));
+ const validStart=start<c.start?c.start:start;
+ if(end<validStart||!cycleActive409(type,start,c.start)||(type==='daily'&&c.days?.length&&!c.days.includes(parse(start).getDay())))return [];
+ let fixed=[];
+ if(c.schedule424?.length)fixed=c.schedule424.map(rule=>ruleDate424(rule,start));
+ else if(c.days?.length&&['weekly','biweekly'].includes(type))fixed=dateArray(start,add(start,6)).filter(d=>c.days.includes(parse(d).getDay()));
+ const isFixed=hasFixed424(t);
+ const slots=Array.from({length:n},(_,i)=>{
+  const planned=t.plannedSlots?.[start+':'+i];
+  const scheduled=planned>=validStart&&planned<=end?planned:type==='daily'?start:fixed[i];
+  return {i,scheduled,start:validStart,end};
+ }).filter(slot=>!isFixed||(slot.scheduled>=validStart&&slot.scheduled<=end));
+ const logged=Object.keys(t.logs||{}).filter(d=>d>=validStart&&d<=end&&d<=today()).sort().flatMap(d=>Array(Math.min(n,habitCount(t,d))).fill(d)).slice(0,n);
+ // Match exact dates first, then early/late registrations to remaining occurrences.
+ for(const slot of slots){const ix=logged.indexOf(slot.scheduled);if(ix>=0)slot.logged=logged.splice(ix,1)[0];}
+ for(const slot of slots.filter(s=>!s.logged&&!s.scheduled))slot.logged=logged.shift();
+ // Prefer the planned week when a habit was logged on another day of that week.
+ for(const d of logged){
+  const remaining=slots.filter(s=>!s.logged);
+  remaining.sort((a,b)=>{const [w,e]=week(d);const rank=s=>s.scheduled>=w&&s.scheduled<=e?0:1;return rank(a)-rank(b)||Math.abs(diff(d,a.scheduled))-Math.abs(diff(d,b.scheduled));});
+  if(remaining.length)remaining[0].logged=d;
+ }
+ return slots;
+}
+function cyclePlans424(t,a,b){
+ const c=t.cycle4,out=[];
+ for(let start=cyclePeriod4(c.type,a,c.start)[0],guard=0;start<=b&&guard++<4000;){
+  const end=cyclePeriod4(c.type,start,c.start)[1];
+  out.push(...cyclePlan424(t,start,end).map(slot=>({...slot,key:start})));
+  start=add(end,1);
  }
  return out;
+}
+function cycleSlots4(t,a,b){
+ const c=t.cycle4,type=c.type,out=[];
+ for(const slot of cyclePlans424(t,a,b)){
+  const day=slot.logged||slot.scheduled||(type==='daily'?slot.key:null);
+  const dt=day?'day':type==='weekly'?'week':type==='monthly'?'month':'range';
+  const x=day||slot.start,y=day||slot.end;
+  if(y<a||x>b||(!slot.logged&&y<today()))continue;
+  const v=data.vacation35;if(v?.ids?.includes(t.id)&&x>=v.start&&y<=v.end&&!slot.logged)continue;
+  out.push({...t,...preset(dt,x,y),id:t.id+':'+slot.key+':'+slot.i,sourceId:t.id,occurrence:'habit',logKey:slot.key,logDate:slot.logged,completed:!!slot.logged,habit:false,repeat:false,cycle4:undefined,rolloverCount:0,periodStart:slot.start,periodEnd:slot.end,slot:slot.i,time:''});
+ }
+ return out;
+}
+// Scheduled occurrences appear in the week of their planned date. Flexible long
+// periods get a reminder during their final week, without inventing a fixed day.
+function dashboardWeek424(t,wa,wb,d){
+ const type=cycleType4(t);
+ if(!t.cycle4||type==='daily'){
+  if(cycleStart4(t)>d||!['daily','weekly','biweekly','weekdays'].includes(type))return null;
+  const p=type==='biweekly'?cyclePeriod4(type,d,cycleStart4(t)):[wa,wb];
+  const target=t.cycle4?target4(t,...p,false):t.habit?habitTarget(t,...p):1;
+  return {target,n:Math.min(target,count4(t,...p)),daily:type==='daily'};
+ }
+ const slots=cyclePlans424(t,wa,wb).filter(s=>{
+  if(s.scheduled)return s.scheduled>=wa&&s.scheduled<=wb;
+  if(['weekly','biweekly'].includes(type))return s.start<=wb&&s.end>=wa;
+  return s.end>=wa&&s.end<=wb;
+ }).filter(s=>{const v=data.vacation35;const due=s.scheduled||s.end;return !(v?.ids?.includes(t.id)&&due>=v.start&&due<=v.end&&!s.logged);});
+ if(!slots.length)return null;
+ const n=slots.filter(s=>s.logged).length,available=slots.find(s=>!s.logged&&s.start<=d&&s.end>=d);
+ const dates=[...new Set(slots.map(s=>s.scheduled).filter(Boolean))].sort();
+ const next=slots.filter(s=>s.scheduled&&!s.logged).map(s=>s.scheduled).sort()[0]||dates[0];
+ return {target:slots.length,n,daily:false,available,scheduled:next};
+}
+function dueLabel424(d){return fmt(d,{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');}
+function ruleLabel424(t){
+ const rule=t.cycle4?.schedule424?.[0];
+ if(rule&&t.cycle4.schedule424.length===1){
+  const names=['söndagen','måndagen','tisdagen','onsdagen','torsdagen','fredagen','lördagen'];
+  const label=rule.kind==='weekday'?ordinal424[rule.ordinal]+' '+names[rule.weekday]:rule.day===-1?'Sista dagen':'Den '+rule.day+':e';
+  const m=cycleType4(t)==='monthly'?'':fmt(ruleDate424(rule,cyclePeriod4(cycleType4(t),today(),cycleStart4(t))[0]),{month:'short'}).replace('.','');
+  return label+(m?' · '+m:'');
+ }
+ if(t.cycle4?.days?.length&&t.cycle4.days.length===1)return weekdays424[t.cycle4.days[0]];
+ return '';
 }
 planningItems=function(a,b){
  const special=tasks().filter(t=>t.cycle4&&active34(t));
@@ -14688,22 +14750,29 @@ dashboardRender=function(){
  cal.append(cg);cards.set('Månadskalender',cal);
  const [wa,wb]=week(d);
  const habits=editorialCard('Veckans vanor');habits.classList.add('dashboard-habits401');
- const relevant=tasks().filter(t=>recurring4(t)&&active34(t)&&cycleStart4(t)<=d&&['daily','weekly','biweekly','weekdays'].includes(cycleType4(t)));
+ const relevant=tasks().filter(t=>recurring4(t)&&active34(t)&&!birthday(t));
  habits.dataset.dropType='habit-sort416';
  for(const t of relevant){
-  const p=cycleType4(t)==='biweekly'?cyclePeriod4('biweekly',d,cycleStart4(t)):[wa,wb];
-  const target=t.cycle4?target4(t,...p,false):t.habit?habitTarget(t,...p):1;
-  if(!target)continue;
-  const n=Math.min(target,count4(t,...p)),daily=cycleType4(t)==='daily',marked=daily?(t.cycle4||t.habit?habitCount(t,d)>0:isLogged(t,d)):n>=target;
-  const line=el('div','dashboard-habit-line'),check=btn(marked?'✓':'',()=>{
-    if(d>today())return;
+  const info=dashboardWeek424(t,wa,wb,d);
+  if(!info?.target)continue;
+  const {target,n,daily,scheduled}=info,marked=daily?(t.cycle4||t.habit?habitCount(t,d)>0:isLogged(t,d)):n>=target;
+  const check=btn(marked?'✓':'',()=>{
+    if(d>today()||check.disabled)return;
     if(t.cycle4||t.habit){if(t.goal?.type==='weekdays'&&!(t.goal.days||[]).includes(parse(d).getDay()))return;change(()=>setHabitCount(t,d,daily&&marked?0:habitCount(t,d)+1));}
     else{const q=routinePeriods(t,d,d).find(x=>x.end>=d&&x.start<=d);if(q&&routinePeriodStatus(t,q)!=='inactive')toggleLog(t,q.key);}
   },'week-check'+(marked?' checked':''));
-  check.disabled=d>today()||d<cycleStart4(t)||(!daily&&n>=target)||(t.goal?.type==='weekdays'&&!(t.goal.days||[]).includes(parse(d).getDay()));
+  check.disabled=d>today()||d<cycleStart4(t)||(!daily&&(n>=target||t.cycle4&&!info.available))||(t.goal?.type==='weekdays'&&!(t.goal.days||[]).includes(parse(d).getDay()));
   check.setAttribute('aria-label','Registrera '+t.text+' · '+short(d));check.setAttribute('aria-pressed',String(marked));
+  const line=el('div','dashboard-habit-line');
   line.dataset.dragTaskId=t.id;line.dataset.moveDirect384='true';
-  line.append(check,btn(t.text,()=>trackerDetail4(t),'task-name-button'),el('span','habit-count38',n+'/'+target));
+  const name=btn(t.text,()=>trackerDetail4(t),'task-name-button');
+  const label=scheduled?el('div','dashboard-habit-name424'):name;
+  if(scheduled){
+   const due=el('small','habit-due424',short(scheduled).replace(/\./g,''));
+   due.setAttribute('title',dueLabel424(scheduled));due.setAttribute('aria-label',full(scheduled));
+   label.append(name,due);
+  }
+  line.append(check,label,el('span','habit-count38',n+'/'+target));
   habits.append(line,progressBar4(n,target));
  }
  if(habits.children.length>1||!prefs().hideEmpty4){if(habits.children.length===1)habits.append(el('p','empty37','Inga vanor'));cardPlus415(habits,()=>taskEntry4({habit:true}),'Lägg till vana');cards.set('Veckans vanor',habits);}
@@ -14763,9 +14832,9 @@ function dates4(title,callback,previous,allowCycle=false){
 }
 const freqNames4={daily:'Dagligen',weekly:'Varje vecka',biweekly:'Varannan vecka',monthly:'Varje månad',quarterly:'Varje kvartal','half-yearly':'Varje halvår',yearly:'Varje år'};
 for(let n=2;n<=50;n++)freqNames4['years-'+n]=({2:'Vartannat år',3:'Vart tredje år',4:'Vart fjärde år',5:'Vart femte år',6:'Vart sjätte år'})[n]||'Var '+n+':e år';
-function cycleWizard4(item,done,previous,initialType=null){
+function cycleWizard4(item,done,previous,initialType=null,placementOnly=false){
  const types=Object.keys(freqNames4).filter(t=>!yearsInterval409(t)||yearsInterval409(t)<=3),c={...(item.cycle4||{}),type:item.cycle4?.type||'daily',count:item.cycle4?.count||1};
- const choose=type=>{c.type=type;c.count=1;c.days=[];if(type==='daily')start();else amount();};
+ const choose=type=>{c.type=type;c.count=type===item.cycle4?.type?item.cycle4.count||1:1;c.days=[];delete c.schedule424;if(type==='daily')start();else amount();};
  const customYears=()=>modal('Hur många år mellan tillfällena?',()=>{
   const number=specialField($('popupContent'),'Antal år',String(yearsInterval409(c.type)||4),'number');number.min='2';number.max='50';number.step='1';number.inputMode='numeric';
   const go=()=>{const n=Number(number.value);if(!Number.isInteger(n)||n<2||n>50){alert('Välj ett heltal mellan 2 och 50 år.');return;}choose('years-'+n);};
@@ -14778,32 +14847,75 @@ function cycleWizard4(item,done,previous,initialType=null){
   const custom=specialField($('popupContent'),'Annat antal','','number');custom.min='1';custom.max='366';custom.inputMode='numeric';
   $('popupFooter').append(btn('Fortsätt',()=>{const n=Number(custom.value);if(Number.isInteger(n)&&n>=1&&n<=366){c.count=n;placement();}},'primary-button'));
  },frequency);
+ const weekly=['weekly','biweekly'];
+ const afterPlacement=()=>placementOnly?commitDate(c.start):start();
+ const initialRules=item.cycle4?.schedule424||[];
+ const fixedMonths=()=>c.type==='monthly'?1:c.type==='quarterly'?3:c.type==='half-yearly'?6:12;
+ function scheduleSelect(root,label,choices,value,id){
+  const caption=el('label','special-label',label),select=el('select','schedule-select424');
+  select.id=id;caption.setAttribute('for',id);
+  for(const [key,name] of choices){const op=el('option','',name);op.value=String(key);select.append(op);}
+  select.value=String(value);root.append(caption,select);return select;
+ }
+ let rules=[];
+ function scheduledRule(i){
+  const old=rules[i]||initialRules[i]||{kind:'weekday',month:0,ordinal:-1,weekday:0,day:1};
+  modal(c.count===1?'När i perioden?':'Tillfälle '+(i+1)+' av '+c.count,()=>{
+   const root=$('popupContent'),m=fixedMonths();
+   const monthNames=['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
+   const months=Array.from({length:m},(_,n)=>[n,m===12?monthNames[n]:'Månad '+(n+1)]);
+   const monthField=m>1?scheduleSelect(root,'Månad i perioden',months,old.month||0,'scheduleMonth424'):null;
+   const kind=scheduleSelect(root,'Välj tidpunkt',[['weekday','Veckodag i månaden'],['day','Datum i månaden']],old.kind,'scheduleKind424');
+   const fields=el('div','schedule-fields424');root.append(fields);
+   let ordinal,day,weekday;
+   const draw=()=>{
+    fields.replaceChildren();
+    if(kind.value==='weekday'){
+     ordinal=scheduleSelect(fields,'Vilken vecka i månaden?',[[1,'Första'],[2,'Andra'],[3,'Tredje'],[4,'Fjärde'],[-1,'Sista']],old.ordinal??-1,'scheduleOrdinal424');
+     weekday=scheduleSelect(fields,'Veckodag',[1,2,3,4,5,6,0].map(n=>[n,weekdays424[n]]),old.weekday??0,'scheduleWeekday424');
+    }else{
+     day=scheduleSelect(fields,'Datum',[[ -1,'Sista dagen'],...Array.from({length:31},(_,n)=>[n+1,String(n+1)])],old.day??1,'scheduleDay424');
+     fields.append(el('small','editorial-description','Datum som saknas i en kortare månad blir månadens sista dag.'));
+    }
+   };kind.onchange=draw;draw();
+   $('popupFooter').append(btn(i+1===c.count?'Fortsätt':'Nästa tillfälle',()=>{
+    const r={kind:kind.value,month:Number(monthField?.value||0),...(kind.value==='weekday'?{ordinal:Number(ordinal.value),weekday:Number(weekday.value)}:{day:Number(day.value)})};
+    if(rules.slice(0,i).some(x=>JSON.stringify(x)===JSON.stringify(r))){alert('Välj en annan tidpunkt för nästa tillfälle.');return;}
+    rules[i]=r;
+    if(i+1<c.count){scheduledRule(i+1);return;}
+    c.days=[];c.schedule424=rules.slice(0,c.count);afterPlacement();
+   },'primary-button'));
+  },i?()=>scheduledRule(i-1):placement);
+ }
  const placement=()=>{
-  if(!['weekly','biweekly'].includes(c.type)||c.count>7){start();return;}
+  if(c.type==='daily'){afterPlacement();return;}
+  if(weekly.includes(c.type)&&c.count>7){afterPlacement();return;}
   modal('Hur vill du planera?',()=>options([
-   ['Flexibelt under perioden',()=>{c.days=[];start();}],
-   ['Specifika veckodagar',()=>modal('Välj veckodagar',()=>{
-    const root=$('popupContent'),selected=new Set();
-    ['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'].forEach((name,i)=>{
-     const l=el('label','editorial-setting'),x=el('input');x.type='checkbox';x.onchange=()=>{x.checked?selected.add((i+1)%7):selected.delete((i+1)%7);};l.append(el('span','',name),x);root.append(l);
+   ['Flexibelt under perioden',()=>{c.days=[];delete c.schedule424;afterPlacement();}],
+   ...(weekly.includes(c.type)?[['Specifika veckodagar',()=>modal('Välj veckodagar',()=>{
+    const root=$('popupContent'),selected=new Set(item.cycle4?.type===c.type?item.cycle4?.days||[]:[]);
+    [1,2,3,4,5,6,0].forEach(i=>{
+     const l=el('label','editorial-setting'),x=el('input');x.type='checkbox';x.checked=selected.has(i);x.onchange=()=>{x.checked?selected.add(i):selected.delete(i);};l.append(el('span','',weekdays424[i]),x);root.append(l);
     });
-    $('popupFooter').append(btn('Fortsätt',()=>{if(selected.size!==c.count){alert('Välj '+c.count+' veckodagar.');return;}c.days=[...selected];start();},'primary-button'));
-   },placement)]
-  ]),amount);
+    $('popupFooter').append(btn('Fortsätt',()=>{if(selected.size!==c.count){alert('Välj '+c.count+' veckodagar.');return;}c.days=[...selected];delete c.schedule424;afterPlacement();},'primary-button'));
+   },placement)]]:(c.count<=fixedMonths()*31?[['Bestämda dagar i perioden',()=>{rules=[];scheduledRule(0);}]]:[]))
+  ]),placementOnly?previous:amount);
  };
+ const commitDate=d=>{c.start=d;done({...item,...preset('none'),cycle4:{...c},habit:true,repeat:false,showInPlanning:true,goal:{type:c.type,count:c.count},createdAt:item.createdAt||today(),logs:item.logs||{}});};
  const start=()=>{
   const now=today(),[a,b]=cyclePeriod4(c.type,now,now);
   const day=c.type==='daily',unit=yearsInterval409(c.type)?'året':({weekly:'veckan',biweekly:'veckan',monthly:'månaden',quarterly:'kvartalet','half-yearly':'halvåret',yearly:'året'})[c.type];
   const next=day?add(now,1):add(b,1);
-  const commit=d=>{c.start=d;done({...item,...preset('none'),cycle4:{...c},habit:true,repeat:false,showInPlanning:true,goal:{type:c.type,count:c.count},createdAt:item.createdAt||now,logs:item.logs||{}});};
+  const commit=commitDate;
   modal('När ska vanan börja?',()=>options([
+   ...(item.cycle4?.start?[['Behåll startdatum',()=>commit(item.cycle4.start)]]:[]),
    ...(yearsInterval409(c.type)?[['Från idag',()=>commit(now)]]:[]),
    [day?'Idag':c.type==='biweekly'||c.type==='weekly'?'Denna veckan':c.type==='monthly'?'Denna månaden':'Det här '+unit,()=>commit(day?now:a)],
    [day?'Imorgon':c.type==='biweekly'?'Nästa vecka':(c.type==='yearly'||yearsInterval409(c.type))?'Nästa år':'Nästa '+unit,()=>commit(c.type==='biweekly'?add(a,7):next)],
    ['Valfritt datum',()=>calendarStep('Välj startdatum',d=>commit(d),start)]
-  ]),day?frequency:(['weekly','biweekly'].includes(c.type)&&c.count<=7?placement:amount));
+  ]),day?frequency:placement);
  };
- if(initialType&&Object.hasOwn(freqNames4,initialType))choose(initialType);else frequency();
+ if(placementOnly)placement();else if(initialType&&Object.hasOwn(freqNames4,initialType))choose(initialType);else frequency();
 }
 function appendEntryInput418(input,habit=false){
  input.placeholder=habit?'Skriv en vana…':'Skriv en uppgift…';
@@ -14865,6 +14977,7 @@ edit=function(t){
    modal(t.text,()=>{
     options([['Redigera namn',()=>field('Namn',t.text,v=>{closeModal();change(()=>t.text=v);},()=>edit(t))],
       ['Ändra frekvens och start',()=>cycleWizard4(t,item=>{closeModal();change(()=>Object.assign(t,item));},()=>edit(t))],
+      ...(cycleType4(t)!=='daily'&&!(['weekly','biweekly'].includes(cycleType4(t))&&t.cycle4.count>7)?[['Ändra planerade dagar',()=>cycleWizard4(t,item=>{closeModal();change(()=>Object.assign(t,item));},()=>edit(t),null,true)]]:[]),
       ['Kategori',()=>modal('Vilken kategori?',()=>options([['Utan kategori',()=>{closeModal();change(()=>{t.category='';t.group='';});}],...categories4().map(l=>[l.name,()=>{closeModal();change(()=>{t.category=l.id;t.group='';});}])]),()=>edit(t))],
       ['Anteckning',()=>field('Anteckning',t.comment||'',v=>{closeModal();change(()=>t.comment=v);},()=>edit(t),true,true)],
       ['Statistik',()=>trackerDetail4(t)],
@@ -14901,6 +15014,7 @@ function progressBar4(done,total){const bar=el('div','progress-small4'),fill=el(
 function target4(t,a,b,dueOnly=true){
  if(!t.cycle4){if(t.habit){const start=cycleStart4(t);if(b<start)return 0;const end=dueOnly&&b>today()?today():b;if(end<a||end<start)return 0;return habitTarget(t,a<start?start:a,end);}return routinePeriods(t,a,b).filter(p=>routinePeriodStatus(t,p)!=='inactive'&&(!dueOnly||p.start<=today())).length;}
  const c=t.cycle4;if(b<c.start||(dueOnly&&c.start>today()))return 0;
+ if(hasFixed424(t))return cyclePlans424(t,a,b).filter(s=>s.scheduled>=a&&s.scheduled<=b&&(!dueOnly||s.scheduled<=today()||s.logged)).length;
  let n=0;
  for(let s=cyclePeriod4(c.type,a,c.start)[0],i=0;s<=b&&i++<4000;){
   const end=cyclePeriod4(c.type,s,c.start)[1];
@@ -14911,7 +15025,7 @@ function target4(t,a,b,dueOnly=true){
 }
 function pct4(items,a,b,dueOnly=true){
  let total=0,done=0;
- for(const t of items){const target=target4(t,a,b,dueOnly);total+=target;done+=Math.min(target,count4(t,a,b));}
+ for(const t of items){const target=target4(t,a,b,dueOnly);total+=target;done+=hasFixed424(t)?cyclePlans424(t,a,b).filter(s=>s.logged&&s.scheduled>=a&&s.scheduled<=b).length:Math.min(target,count4(t,a,b));}
  return {total,done,pct:total?Math.round(done/total*100):0};
 }
 function habits4(cat){return tasks().filter(t=>recurring4(t)&&active34(t)&&!birthday(t)&&(!cat||t.category===cat));}
@@ -14922,7 +15036,7 @@ function currentProgress4(items){
    if(!freqNames4[type])continue;
    const [a,b]=cyclePeriod4(type==='daily'?'weekly':type,today(),cycleStart4(t));
    const target=target4(t,a,b,true);
-   n+=target;d+=Math.min(target,count4(t,a,b));
+   n+=target;d+=hasFixed424(t)?cyclePlans424(t,a,b).filter(s=>s.logged&&s.scheduled>=a&&s.scheduled<=b).length:Math.min(target,count4(t,a,b));
  }
  const c=el('div','overall-progress4');c.append(progressBar4(d,n),el('span','',n?Math.round(100*d/n)+'%':'–'));
  return c;
@@ -14947,7 +15061,7 @@ function trackerCells4(t,type,ref=today()){
  }
  const intervals=[];
  if(type==='biweekly'||type==='weekly'){
-  const ws=type==='biweekly'?cyclePeriod4('biweekly',ref,start)[0]:week(ref)[0];
+  const ws=week(ref)[0];
   for(let i=0;i<2;i++){const a=add(ws,i*7),b=add(a,6);intervals.push([a,b,'V. '+isoWeekNumber(a)]);}
  }else{
   const [a,b]=cyclePeriod4(type,ref,start);
@@ -14956,10 +15070,24 @@ function trackerCells4(t,type,ref=today()){
   intervals.push([a,b,title(a)],[x,y,title(x)]);
  }
  for(const [a,b,label] of intervals){
+  if(hasFixed424(t)){
+   const slots=cyclePlans424(t,a,b).filter(s=>s.scheduled>=a&&s.scheduled<=b).sort((x,y)=>x.scheduled.localeCompare(y.scheduled));
+   const focus=a<=now&&b>=now;
+   if(!slots.length){cell(label,focus,[inactive()]);continue;}
+   const buttons=slots.slice(0,6).map(s=>{
+    const filled=!!s.logged,disabled=!filled&&(s.start>now||s.scheduled>week(now)[1]||a>now);
+    return dot4(t,s.scheduled,s.key,filled,disabled,()=>change(()=>{
+     if(filled)setHabitCount(t,s.logged,habitCount(t,s.logged)-1);
+     else{const day=now>s.end?s.end:now;if(day>=s.start)setHabitCount(t,day,habitCount(t,day)+1);}
+    }),full(s.scheduled));
+   });
+   if(slots.length>6)buttons.push(btn('…',()=>trackerDetail4(t),'editorial-link'));
+   cell(label,focus,buttons);continue;
+  }
   // Biweekly flexible tasks occupy a two-week period, with one active anchor week.
   if(type==='biweekly'&&cyclePeriod4(type,a,start)[0]!==a){cell(label,a<=now&&b>=now,[inactive()]);continue;}
   const actualEnd=type==='biweekly'?add(a,13):b;
-  if(actualEnd<start||!cycleActive409(type,a,start)){cell(label,false,[inactive()]);continue;}
+  if(actualEnd<start||!cycleActive409(type,a,start)){cell(label,a<=now&&b>=now,[inactive()]);continue;}
   const target=t.cycle4?Number(t.cycle4.count)||1:t.habit?Number(t.goal?.count)||1:1;
   const done=Math.min(target,count4(t,a<start?start:a,actualEnd));
   const buttons=[];
@@ -14998,6 +15126,7 @@ function habitOverview4(root,items,category=''){
     }else if(yearsInterval409(type)&&!cycleActive409(type,today(),cycleStart4(t))){
      name.append(el('small','habit-start404','Nästa tillfälle '+nextCycleYear409(type,today(),cycleStart4(t)).slice(0,4)));
     }
+    if(cycleStart4(t)<=today()&&ruleLabel424(t)&&!(yearsInterval409(type)&&!cycleActive409(type,today(),cycleStart4(t))))name.append(el('small','habit-start404 habit-rule424',ruleLabel424(t)));
     r.append(name,trackerCells4(t,type));card.append(r);
    }
    root.append(card);
@@ -15060,6 +15189,7 @@ function chartBuckets404(items,ranges){
    continue;
   }
   if(!Object.hasOwn(freqNames4,type))continue;
+  if(hasFixed424(t)){for(const s of cyclePlans424(t,a,b))addSlot(s.scheduled,!!s.logged);continue;}
   const count=type==='daily'&&!t.cycle4?1:Math.max(1,Math.min(366,Math.floor(Number(t.cycle4?.count||t.goal?.count)||1)));
   for(let start=cyclePeriod4(type,a,first)[0],guard=0;start<=b&&guard++<4000;){
    const end=cyclePeriod4(type,start,first)[1],validStart=start<first?first:start;
@@ -15123,11 +15253,12 @@ function trackerDetail4(t){
  const open=()=>modal(t.text,()=>{
   const root=$('popupContent');
   root.append(el('p','editorial-description',freqNames4[cycleType4(t)]),currentProgress4([t]),trackerCells4(t,cycleType4(t)));
+  if(ruleLabel424(t))root.append(el('p','editorial-description',ruleLabel424(t)));
   const statLink=btn('Visa statistik',()=>openHabitStats417(t),'habit-stat-link417');statLink.append(icon('chevron-right'));root.append(statLink);
   if(cycleStart4(t)>today()){root.append(el('p','editorial-description','Start '+full(cycleStart4(t))));$('popupFooter').append(btn('Redigera vana',()=>edit(t),'secondary-button'));return;}
   const d=el('input');d.type='date';d.max=today();d.min=cycleStart4(t);d.value=today();
   root.append(el('h3','editorial-label','Historik'),d);
-  const log=btn('Registrera',()=>{if(d.value&&d.value<=today()&&d.value>=cycleStart4(t)){if(!cycleActive409(cycleType4(t),d.value,cycleStart4(t))){alert('Vanan är inte planerad för det året.');return;}const [a,b]=cyclePeriod4(cycleType4(t),d.value,cycleStart4(t));if(count4(t,a,b)>=Number(t.cycle4.count)){alert('Målet för perioden är redan registrerat.');return;}change(()=>setHabitCount(t,d.value,habitCount(t,d.value)+1));closeModal();open();}},'secondary-button');
+  const log=btn('Registrera',()=>{if(d.value&&d.value<=today()&&d.value>=cycleStart4(t)){if(!cycleActive409(cycleType4(t),d.value,cycleStart4(t))){alert('Vanan är inte planerad för det året.');return;}const [a,b]=cyclePeriod4(cycleType4(t),d.value,cycleStart4(t));if(!cyclePlan424(t,a,b).some(s=>!s.logged)){alert('Inget oregistrerat tillfälle i perioden.');return;}change(()=>setHabitCount(t,d.value,habitCount(t,d.value)+1));closeModal();open();}},'secondary-button');
   const remove=btn('Ta bort registrering',()=>{if(d.value&&habitCount(t,d.value)){change(()=>setHabitCount(t,d.value,habitCount(t,d.value)-1));closeModal();open();}},'secondary-button');
   root.append(log,remove);
   const hist=editorialCard('Senaste veckorna');for(let i=7;i>=0;i--){const [a,b]=week(add(today(),-7*i));const n=count4(t,a,b);const line=el('div','special-inline');line.append(el('span','','V. '+isoWeekNumber(a)),el('span','',String(n)));hist.append(line);}root.append(hist);
@@ -15602,11 +15733,11 @@ settingsRender=function(){
   const c=editorialCard('Data och lagring');c.append(btn('Exportera säkerhetskopia',exportEditorial,'secondary-button'),btn('Importera säkerhetskopia',()=>$('backupImport').click(),'secondary-button'));
   c.append(btn('Papperskorg',()=>manage34('trash'),'secondary-button'));r.append(c);
  }],['Om appen','info',r=>{
-  const c=editorialCard('Min planering');c.append(el('p','','Version 4.2.3 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
+  const c=editorialCard('Min planering');c.append(el('p','','Version 4.2.5 · testversion'),el('p','editorial-description','Alla funktioner är öppna under testperioden.'));
   if(typeof getComputedStyle==='function'){
    const html=document.documentElement.dataset.release420||'äldre',css=getComputedStyle(document.documentElement).getPropertyValue('--app-release420').trim().replace(/["']/g,'')||'äldre';
-   const same=html==='4.2.3'&&css==='4.2.3';
-   c.append(el('p','editorial-description version-check418',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.2.3). Uppdatera sidan eller kontrollera filerna på GitHub.'));
+   const same=html==='4.2.5'&&css==='4.2.5';
+   c.append(el('p','editorial-description version-check418',same?'Alla tre kodfiler är uppdaterade.':'Filerna har olika versioner (HTML: '+html+' · CSS: '+css+' · JS: 4.2.5). Uppdatera sidan eller kontrollera filerna på GitHub.'));
   }
   r.append(c);
  }]];
@@ -15687,7 +15818,7 @@ $('planningNav').onclick=()=>{if(view==='drafts')view='day';navigateTo('planning
 $('settingsButton').onclick=()=>{settingsSection4='';navigateTo('settings');};
 $('addHabit382').onclick=()=>taskEntry4({habit:true});
 $('addRoutine382').onclick=()=>taskEntry4({habit:true});
-/* 4.2.3 – wellness log (local, no simulated health sync). Shared across all views. */
+/* 4.2.5 – wellness log (local, no simulated health sync). Shared across all views. */
 function number420(n){return Number(n).toLocaleString(prefs().language420==='en'?'en-GB':'sv-SE');}
 function greeting420(){
  const h=new Date().getHours();
@@ -15865,9 +15996,11 @@ render=function(){
 window.addEventListener('resize',()=>syncTabStrips405(),{passive:true});
 syncTabStrips405();
 
-/* 4.2.3 – presentation language. Stored task and list data remain unchanged. */
-const labels420={"Nästa veckan":"Next week","Nästa månaden":"Next month","Den här veckan":"This week","Den här månaden":"This month","Välj själv":"Choose your own","Startar":"Starts","Klicka för att visa":"Click to view","Kommande":"Upcoming","Visa":"Show","Dölj":"Hide","Vecka 1":"Week 1","Återställ":"Restore","Lägg till ny lista":"Add new list","Allmänt":"General","Utseende":"Appearance","Avklarade uppgifter":"Completed tasks","Steg och mående":"Steps and mood","Visa på dashboarden":"Show on dashboard","Visa i förväg":"Show in advance","Stegdata":"Step data","Inte ansluten i webbappen":"Not connected in the web app","MIN PLANERING":"MY PLANNER","Vilken kategori?":"Which category?","Vilken underkategori?":"Which subcategory?","Ingen underkategori":"No subcategory","Utan kategori":"No category","När ska det göras?":"When should it be done?","Imorgon":"Tomorrow","Specifikt datum":"Specific date","Datumintervall":"Date range","Återkommande":"Recurring","Välj datum":"Choose date","Välj datumintervall":"Choose date range","Vilken tid?":"What time?","Klockslag (valfritt)":"Time (optional)","Ingen tid":"No time","Hur ofta?":"How often?","Varje dag":"Every day","Varje år":"Every year","Annat intervall":"Other interval","Vilket intervall?":"Which interval?","Hur många tillfällen?":"How many times?","När börjar vanan?":"When does the habit start?","Från idag":"From today","Nästa vecka":"Next week","Nästa månad":"Next month","Välj startdatum":"Choose start date","Startdatum":"Start date","Redigera uppgift":"Edit task","Uppgift":"Task","Kategori":"Category","Underkategori":"Subcategory","Upprepning":"Recurrence","Tid":"Time","Spara ändringar":"Save changes","Ta bort uppgift":"Delete task","Ta bort uppgiften?":"Delete task?","Ta bort":"Delete","Fortsätt":"Continue","Klar":"Done","Vad vill du göra regelbundet?":"What would you like to do regularly?","Hur mår du?":"How are you?","Välj en eller flera känslor.":"Choose one or more feelings.","Spara":"Save","Dagar per känsla":"Days per mood","Steg":"Steps","Mående":"Mood","Hur mår du idag?":"How are you feeling today?","Ändra":"Edit","Logga måendet":"Log mood","Ta bort registrering":"Remove entry","Genomsnitt per dag":"Daily average","Steg över tid":"Steps over time","Mående över tid":"Mood over time","Fördelning":"Breakdown","Stegmål":"Step goal","Steg per dag":"Steps per day","steg":"steps","Välj statistik":"Choose statistics","Stegstatistik":"Step statistics","Måendestatistik":"Mood statistics","Stäng":"Close","God morgon":"Good morning","God eftermiddag":"Good afternoon","God kväll":"Good evening","Att göra":"To-do","Inköp":"Shopping","Dagens framsteg":"Daily progress","Veckans vanor":"Weekly habits","Veckans framsteg":"Weekly progress","Utan datum":"Undated","Planering":"Planning","Listor":"Lists","Vanor":"Habits","Översikt":"Overview","Statistik":"Statistics","Dagligen":"Daily","Varje vecka":"Weekly","Varannan vecka":"Every other week","Varje månad":"Monthly","Hantera":"Manage","Pausade":"Paused","Arkiv":"Archive","Inga vanor":"No habits","Måluppfyllelse":"Goal completion","Registreringar över tid":"Registrations over time","Per vana":"By habit","Alla vanor":"All habits","Välj vana":"Select habit","Vecka":"Week","Månad":"Month","År":"Year","Idag":"Today","Denna veckan":"This week","Denna månaden":"This month","Inställningar":"Settings","Färgtema":"Theme","Språk / Language":"Language / Språk","Visa avklarade uppgifter":"Show completed tasks","Dagsvy":"Day view","Veckovy":"Week view","Månadsvy":"Month view","Mina listor":"My lists","Speciallistor":"Special lists","Hem":"Home","Jobb":"Work","Hälsa":"Health","Skönhet":"Beauty","Mat":"Food","Födelsedagar":"Birthdays","Sök":"Search","Sök uppgift":"Search tasks","Stäng sök":"Close search","Lägg till":"Add","Vad vill du göra?":"What would you like to do?","Skriv en uppgift…":"Enter a task…","Separera flera uppgifter med kommatecken":"Separate tasks with commas","Avbryt":"Cancel","Tillbaka":"Back","Till listor":"Back to lists","Nästa period":"Next period","Föregående period":"Previous period","Föregående månad":"Previous month","Huvudmeny":"Main navigation","Meny":"Menu","Startar 1 jan":"Starts 1 Jan","Grafit":"Graphite","Lavendel":"Lavender","Salvia":"Sage","Blågrå":"Blue-grey","Kalender, svep åt sidan för att byta månad":"Calendar, swipe to change month","Språk":"Language","Svenska":"Swedish","English":"English","Dagens uppgifter":"Today's tasks","Månadskalender":"Monthly calendar","Kalender":"Calendar","Födelsedagar visas":"Show birthdays","Dölj avklarade uppgifter":"Hide completed tasks","Dölj tomma block":"Hide empty cards","Alternativ":"Options","Övrigt":"Other","Övriga inköp":"Other purchases","Övriga vanor":"Other habits","Övriga listor":"Other lists","Ny lista":"New list","Ny uppgift":"New task","Alla uppgifter":"All tasks","Lägg till uppgift":"Add task","Lägg till vana":"Add habit","Lägg till inköp":"Add purchase","Lägg till uppgift utan datum":"Add undated task","Lägg till uppgift för vald dag":"Add task for selected day","Skriv en vana…":"Enter a habit…","Separera flera vanor med kommatecken":"Separate multiple habits with commas","Valfritt datum":"Choose a date","Inget datum":"No date","Återkommande vana":"Recurring habit","Gör till återkommande vana":"Make recurring","Hur vill du planera?":"How would you like to schedule it?","Flexibelt under perioden":"Flexible during the period","Specifika veckodagar":"Specific weekdays","Välj veckodagar":"Choose weekdays","Hur många år mellan tillfällena?":"How many years between occurrences?","Antal år":"Number of years","Annat antal":"Other amount","Annat årsintervall":"Other yearly interval","Varje kvartal":"Every quarter","Varje halvår":"Every six months","Vartannat år":"Every other year","Vart tredje år":"Every three years","Vart fjärde år":"Every four years","Vart femte år":"Every five years","Vart sjätte år":"Every six years","Från":"From","Till":"To","Denna vecka":"This week","Denna månad":"This month","Detta år":"This year","Detta året":"This year","Nästa år":"Next year","Lägg till födelsedag":"Add birthday","Födelsedag idag":"Birthday today","Nästa födelsedag":"Next birthday","Inga kommande födelsedagar":"No upcoming birthdays","Presenter":"Gifts","Lägg till present":"Add gift","Presentidé":"Gift idea","Inköpslista":"Groceries","Matinköp":"Groceries","Matvaror":"Groceries","Veckans mat":"Weekly meals","Veckomeny":"Meal plan","Veckoplanering":"Weekly planner","Recept":"Recipes","Ingredienser":"Ingredients","Lägg till recept":"Add recipe","Nytt recept":"New recipe","Planera inköp":"Plan shopping","Lägg till matvara":"Add grocery item","Handla":"Shop","Välj måltid":"Choose meal","Projekt":"Projects","Platser":"Places","Resor":"Trips","Samling":"Collection","Checklista":"Checklist","Personer":"People","Länk":"Link","Anteckning":"Note","Anteckningar":"Notes","Namn":"Name","Grupp":"Group","Välj vyer":"Choose views","Grupp i listöversikten":"List section","Underkategorier – en per rad":"Subcategories – one per line","Redigera lista":"Edit list","Dölj lista":"Hide list","Listinställningar":"List settings","Dold":"Hidden","Lägg till underkategori":"Add subcategory","Redigera":"Edit","Redigera namn":"Edit name","Ändra frekvens och start":"Change frequency and start","Redigera vana":"Edit habit","Historik":"History","Registrera":"Log","Visa statistik":"View statistics","Senaste veckorna":"Recent weeks","Pausa":"Pause","Återaktivera":"Resume","Arkivera":"Archive","Återställ från arkiv":"Restore from archive","Registrera steg":"Log steps","Antal steg":"Step count","Glad":"Happy","Lugn":"Calm","Neutral":"Neutral","Trött":"Tired","Stressad":"Stressed","Ledsen":"Sad","registrerade dagar":"logged days","Inte ansluten i webbappen. Steg registreras manuellt.":"Not connected in the web app. Steps are logged manually.","Registrera manuellt. Apple Hälsa är inte anslutet i webbappen.":"Log manually. Apple Health is not connected in the web app.","Full stapel = stegmålet uppnått. Tomma dagar saknar registrering.":"Full bar = step goal reached. Empty days have no entry.","Full stapel = uppnått mål. Flexibla tillfällen utan planerad dag räknas vid periodens slut.":"Full bar = goal met. Flexible occurrences without a scheduled day count at the end of the period.","Inget mål i den valda perioden":"No goal in the selected period","Ej startad":"Not started","Vilken vana vill du se statistik för?":"Which habit would you like to view?","Missade uppgifter":"Missed tasks","Flytta automatiskt":"Automatically move","Till idag / aktuell period":"To today / current period","Behåll datum":"Keep date","Till Utan datum":"To No date","Ta bort tidigare klockslag":"Remove previous time","Visa veckonummer":"Show week numbers","Visa dagliga framsteg":"Show daily progress","Markera dagens datum":"Highlight today","Läge":"Mode","Material":"Material","Bakgrund":"Background","Typsnitt":"Font","Textstorlek":"Text size","Ljust":"Light","Mörkt":"Dark","System":"System","Glas":"Glass","Klassiskt":"Classic","Tonad":"Tinted","Enfärgad":"Solid","Klassisk serif":"Classic serif","Modern":"Modern","Liten":"Small","Standard":"Standard","Stor":"Large","Genomskinlighet":"Transparency","Animationer":"Animations","Svartvit":"Monochrome","Notiser":"Notifications","Automatisering":"Automation","Semesterläge":"Vacation mode","Hantera semester":"Manage vacation","Missade vanor förs inte över som nya uppgifter.":"Missed habits are not carried forward as new tasks.","Notisscheman sparas här. Automatiska bakgrundsnotiser aktiveras i en senare version.":"Notification schedules are saved here. Automatic background notifications are planned for a later version.","Lägg till notis":"Add notification","Säkerhetskopiering":"Backup","Data och lagring":"Data and storage","Exportera säkerhetskopia":"Export backup","Importera säkerhetskopia":"Import backup","Papperskorg":"Trash","Om appen":"About the app","Min planering":"My planner","Alla funktioner är öppna under testperioden.":"All features are available during the test period.","Alla tre kodfiler är uppdaterade.":"All three app files are up to date.","Sök i din planering":"Search your planner","Inga träffar":"No results","Personer och presenter":"People and gifts","Inga uppgifter":"No tasks","Klart!":"All done!","Fler alternativ":"More options","Bocka av flera uppgifter":"Complete several tasks","Redigera uppgifter":"Edit tasks","Öppna länk":"Open link","Visa på karta":"View map","Hem & vardag":"Home & everyday","Personligt":"Personal","Arbete & ekonomi":"Work & finance","Projekt & upplevelser":"Projects & experiences","Städning":"Cleaning","Ekonomi":"Finances","Organisering":"Organising","Inredning":"Interiors","Underhåll":"Maintenance","Arbetsuppgifter":"Work tasks","Administration":"Administration","Karriär":"Career","Kompetensutveckling":"Professional development","Träning":"Exercise","Vård":"Care","Välmående":"Wellbeing","Hudvård":"Skincare","Hårvård":"Haircare","Kläder":"Clothes","Adress":"Address","Besökta":"Visited","Att besöka":"To visit","Datum":"Date","Uppgiftens namn":"Task name","Stäng sökning":"Close search","Tidsintervall":"Time range","Välj kategori":"Choose category","Tidpunkt":"Time","Ta bort uppgiften":"Delete task","Ta bort vana":"Delete habit","1 vecka innan":"1 week before","2 veckor innan":"2 weeks before","3 veckor innan":"3 weeks before","1 månad innan":"1 month before","Version 4.2.3 · testversion":"Version 4.2.3 · test version"};
+/* 4.2.5 – presentation language. Stored task and list data remain unchanged. */
+const labels420={"Nästa veckan":"Next week","Nästa månaden":"Next month","Den här veckan":"This week","Den här månaden":"This month","Välj själv":"Choose your own","Startar":"Starts","Klicka för att visa":"Click to view","Kommande":"Upcoming","Visa":"Show","Dölj":"Hide","Vecka 1":"Week 1","Återställ":"Restore","Lägg till ny lista":"Add new list","Allmänt":"General","Utseende":"Appearance","Avklarade uppgifter":"Completed tasks","Steg och mående":"Steps and mood","Visa på dashboarden":"Show on dashboard","Visa i förväg":"Show in advance","Stegdata":"Step data","Inte ansluten i webbappen":"Not connected in the web app","MIN PLANERING":"MY PLANNER","Vilken kategori?":"Which category?","Vilken underkategori?":"Which subcategory?","Ingen underkategori":"No subcategory","Utan kategori":"No category","När ska det göras?":"When should it be done?","Imorgon":"Tomorrow","Specifikt datum":"Specific date","Datumintervall":"Date range","Återkommande":"Recurring","Välj datum":"Choose date","Välj datumintervall":"Choose date range","Vilken tid?":"What time?","Klockslag (valfritt)":"Time (optional)","Ingen tid":"No time","Hur ofta?":"How often?","Varje dag":"Every day","Varje år":"Every year","Annat intervall":"Other interval","Vilket intervall?":"Which interval?","Hur många tillfällen?":"How many times?","När börjar vanan?":"When does the habit start?","Från idag":"From today","Nästa vecka":"Next week","Nästa månad":"Next month","Välj startdatum":"Choose start date","Startdatum":"Start date","Redigera uppgift":"Edit task","Uppgift":"Task","Kategori":"Category","Underkategori":"Subcategory","Upprepning":"Recurrence","Tid":"Time","Spara ändringar":"Save changes","Ta bort uppgift":"Delete task","Ta bort uppgiften?":"Delete task?","Ta bort":"Delete","Fortsätt":"Continue","Klar":"Done","Vad vill du göra regelbundet?":"What would you like to do regularly?","Hur mår du?":"How are you?","Välj en eller flera känslor.":"Choose one or more feelings.","Spara":"Save","Dagar per känsla":"Days per mood","Steg":"Steps","Mående":"Mood","Hur mår du idag?":"How are you feeling today?","Ändra":"Edit","Logga måendet":"Log mood","Ta bort registrering":"Remove entry","Genomsnitt per dag":"Daily average","Steg över tid":"Steps over time","Mående över tid":"Mood over time","Fördelning":"Breakdown","Stegmål":"Step goal","Steg per dag":"Steps per day","steg":"steps","Välj statistik":"Choose statistics","Stegstatistik":"Step statistics","Måendestatistik":"Mood statistics","Stäng":"Close","God morgon":"Good morning","God eftermiddag":"Good afternoon","God kväll":"Good evening","Att göra":"To-do","Inköp":"Shopping","Dagens framsteg":"Daily progress","Veckans vanor":"Weekly habits","Veckans framsteg":"Weekly progress","Utan datum":"Undated","Planering":"Planning","Listor":"Lists","Vanor":"Habits","Översikt":"Overview","Statistik":"Statistics","Dagligen":"Daily","Varje vecka":"Weekly","Varannan vecka":"Every other week","Varje månad":"Monthly","Hantera":"Manage","Pausade":"Paused","Arkiv":"Archive","Inga vanor":"No habits","Måluppfyllelse":"Goal completion","Registreringar över tid":"Registrations over time","Per vana":"By habit","Alla vanor":"All habits","Välj vana":"Select habit","Vecka":"Week","Månad":"Month","År":"Year","Idag":"Today","Denna veckan":"This week","Denna månaden":"This month","Inställningar":"Settings","Färgtema":"Theme","Språk / Language":"Language / Språk","Visa avklarade uppgifter":"Show completed tasks","Dagsvy":"Day view","Veckovy":"Week view","Månadsvy":"Month view","Mina listor":"My lists","Speciallistor":"Special lists","Hem":"Home","Jobb":"Work","Hälsa":"Health","Skönhet":"Beauty","Mat":"Food","Födelsedagar":"Birthdays","Sök":"Search","Sök uppgift":"Search tasks","Stäng sök":"Close search","Lägg till":"Add","Vad vill du göra?":"What would you like to do?","Skriv en uppgift…":"Enter a task…","Separera flera uppgifter med kommatecken":"Separate tasks with commas","Avbryt":"Cancel","Tillbaka":"Back","Till listor":"Back to lists","Nästa period":"Next period","Föregående period":"Previous period","Föregående månad":"Previous month","Huvudmeny":"Main navigation","Meny":"Menu","Startar 1 jan":"Starts 1 Jan","Grafit":"Graphite","Lavendel":"Lavender","Salvia":"Sage","Blågrå":"Blue-grey","Kalender, svep åt sidan för att byta månad":"Calendar, swipe to change month","Språk":"Language","Svenska":"Swedish","English":"English","Dagens uppgifter":"Today's tasks","Månadskalender":"Monthly calendar","Kalender":"Calendar","Födelsedagar visas":"Show birthdays","Dölj avklarade uppgifter":"Hide completed tasks","Dölj tomma block":"Hide empty cards","Alternativ":"Options","Övrigt":"Other","Övriga inköp":"Other purchases","Övriga vanor":"Other habits","Övriga listor":"Other lists","Ny lista":"New list","Ny uppgift":"New task","Alla uppgifter":"All tasks","Lägg till uppgift":"Add task","Lägg till vana":"Add habit","Lägg till inköp":"Add purchase","Lägg till uppgift utan datum":"Add undated task","Lägg till uppgift för vald dag":"Add task for selected day","Skriv en vana…":"Enter a habit…","Separera flera vanor med kommatecken":"Separate multiple habits with commas","Valfritt datum":"Choose a date","Inget datum":"No date","Återkommande vana":"Recurring habit","Gör till återkommande vana":"Make recurring","Hur vill du planera?":"How would you like to schedule it?","Flexibelt under perioden":"Flexible during the period","Specifika veckodagar":"Specific weekdays","Välj veckodagar":"Choose weekdays","Hur många år mellan tillfällena?":"How many years between occurrences?","Antal år":"Number of years","Annat antal":"Other amount","Annat årsintervall":"Other yearly interval","Varje kvartal":"Every quarter","Varje halvår":"Every six months","Vartannat år":"Every other year","Vart tredje år":"Every three years","Vart fjärde år":"Every four years","Vart femte år":"Every five years","Vart sjätte år":"Every six years","Från":"From","Till":"To","Denna vecka":"This week","Denna månad":"This month","Detta år":"This year","Detta året":"This year","Nästa år":"Next year","Lägg till födelsedag":"Add birthday","Födelsedag idag":"Birthday today","Nästa födelsedag":"Next birthday","Inga kommande födelsedagar":"No upcoming birthdays","Presenter":"Gifts","Lägg till present":"Add gift","Presentidé":"Gift idea","Inköpslista":"Groceries","Matinköp":"Groceries","Matvaror":"Groceries","Veckans mat":"Weekly meals","Veckomeny":"Meal plan","Veckoplanering":"Weekly planner","Recept":"Recipes","Ingredienser":"Ingredients","Lägg till recept":"Add recipe","Nytt recept":"New recipe","Planera inköp":"Plan shopping","Lägg till matvara":"Add grocery item","Handla":"Shop","Välj måltid":"Choose meal","Projekt":"Projects","Platser":"Places","Resor":"Trips","Samling":"Collection","Checklista":"Checklist","Personer":"People","Länk":"Link","Anteckning":"Note","Anteckningar":"Notes","Namn":"Name","Grupp":"Group","Välj vyer":"Choose views","Grupp i listöversikten":"List section","Underkategorier – en per rad":"Subcategories – one per line","Redigera lista":"Edit list","Dölj lista":"Hide list","Listinställningar":"List settings","Dold":"Hidden","Lägg till underkategori":"Add subcategory","Redigera":"Edit","Redigera namn":"Edit name","Ändra frekvens och start":"Change frequency and start","Redigera vana":"Edit habit","Historik":"History","Registrera":"Log","Visa statistik":"View statistics","Senaste veckorna":"Recent weeks","Pausa":"Pause","Återaktivera":"Resume","Arkivera":"Archive","Återställ från arkiv":"Restore from archive","Registrera steg":"Log steps","Antal steg":"Step count","Glad":"Happy","Lugn":"Calm","Neutral":"Neutral","Trött":"Tired","Stressad":"Stressed","Ledsen":"Sad","registrerade dagar":"logged days","Inte ansluten i webbappen. Steg registreras manuellt.":"Not connected in the web app. Steps are logged manually.","Registrera manuellt. Apple Hälsa är inte anslutet i webbappen.":"Log manually. Apple Health is not connected in the web app.","Full stapel = stegmålet uppnått. Tomma dagar saknar registrering.":"Full bar = step goal reached. Empty days have no entry.","Full stapel = uppnått mål. Flexibla tillfällen utan planerad dag räknas vid periodens slut.":"Full bar = goal met. Flexible occurrences without a scheduled day count at the end of the period.","Inget mål i den valda perioden":"No goal in the selected period","Ej startad":"Not started","Vilken vana vill du se statistik för?":"Which habit would you like to view?","Missade uppgifter":"Missed tasks","Flytta automatiskt":"Automatically move","Till idag / aktuell period":"To today / current period","Behåll datum":"Keep date","Till Utan datum":"To No date","Ta bort tidigare klockslag":"Remove previous time","Visa veckonummer":"Show week numbers","Visa dagliga framsteg":"Show daily progress","Markera dagens datum":"Highlight today","Läge":"Mode","Material":"Material","Bakgrund":"Background","Typsnitt":"Font","Textstorlek":"Text size","Ljust":"Light","Mörkt":"Dark","System":"System","Glas":"Glass","Klassiskt":"Classic","Tonad":"Tinted","Enfärgad":"Solid","Klassisk serif":"Classic serif","Modern":"Modern","Liten":"Small","Standard":"Standard","Stor":"Large","Genomskinlighet":"Transparency","Animationer":"Animations","Svartvit":"Monochrome","Notiser":"Notifications","Automatisering":"Automation","Semesterläge":"Vacation mode","Hantera semester":"Manage vacation","Missade vanor förs inte över som nya uppgifter.":"Missed habits are not carried forward as new tasks.","Notisscheman sparas här. Automatiska bakgrundsnotiser aktiveras i en senare version.":"Notification schedules are saved here. Automatic background notifications are planned for a later version.","Lägg till notis":"Add notification","Säkerhetskopiering":"Backup","Data och lagring":"Data and storage","Exportera säkerhetskopia":"Export backup","Importera säkerhetskopia":"Import backup","Papperskorg":"Trash","Om appen":"About the app","Min planering":"My planner","Alla funktioner är öppna under testperioden.":"All features are available during the test period.","Alla tre kodfiler är uppdaterade.":"All three app files are up to date.","Sök i din planering":"Search your planner","Inga träffar":"No results","Personer och presenter":"People and gifts","Inga uppgifter":"No tasks","Klart!":"All done!","Fler alternativ":"More options","Bocka av flera uppgifter":"Complete several tasks","Redigera uppgifter":"Edit tasks","Öppna länk":"Open link","Visa på karta":"View map","Hem & vardag":"Home & everyday","Personligt":"Personal","Arbete & ekonomi":"Work & finance","Projekt & upplevelser":"Projects & experiences","Städning":"Cleaning","Ekonomi":"Finances","Organisering":"Organising","Inredning":"Interiors","Underhåll":"Maintenance","Arbetsuppgifter":"Work tasks","Administration":"Administration","Karriär":"Career","Kompetensutveckling":"Professional development","Träning":"Exercise","Vård":"Care","Välmående":"Wellbeing","Hudvård":"Skincare","Hårvård":"Haircare","Kläder":"Clothes","Adress":"Address","Besökta":"Visited","Att besöka":"To visit","Datum":"Date","Uppgiftens namn":"Task name","Stäng sökning":"Close search","Tidsintervall":"Time range","Välj kategori":"Choose category","Tidpunkt":"Time","Ta bort uppgiften":"Delete task","Ta bort vana":"Delete habit","1 vecka innan":"1 week before","2 veckor innan":"2 weeks before","3 veckor innan":"3 weeks before","1 månad innan":"1 month before","Version 4.2.5 · testversion":"Version 4.2.5 · test version"};
 Object.assign(labels420,{'Symbol':'Icon','Böcker':'Books','Studier':'Studies','Kaffe':'Coffee','Djur':'Pets','Musik':'Music','Blommor':'Flowers','Bil':'Car','Foto':'Photography','Teknik':'Technology','Favoriter':'Favourites','Lista':'List','Nuvarande symbol':'Current icon','Receptkategori':'Recipe category','Ny kategori':'New category','Namn på ny kategori':'New category name','Frukost':'Breakfast','Lunch & middag':'Lunch & dinner','Mellanmål':'Light meals','Snacks':'Snacks','Dessert & bakning':'Desserts & baking','Dryck':'Drinks','Lägg till uppgift utan kategori':'Add uncategorised task','Lägg till recept':'Add recipe','Spara recept':'Save recipe','Beskrivning':'Description','Portioner':'Servings','Tillagningstid':'Cooking time','Ingredienser – en per rad':'Ingredients – one per line','Tillagningsanteckningar':'Cooking notes','Receptlänk':'Recipe link','Redigera recept':'Edit recipe','Ta bort recept':'Delete recipe','Visa recept ⌄':'Show recipe ⌄','Dölj recept ⌃':'Hide recipe ⌃','Originalrecept':'Original recipe','Markera alla':'Select all','Inga anteckningar':'No notes'});
+Object.assign(labels420,{'Ändra planerade dagar':'Change scheduled days','Behåll startdatum':'Keep start date','Bestämda dagar i perioden':'Scheduled days in the period','När i perioden?':'When in the period?','Månad i perioden':'Month in the period','Välj tidpunkt':'Choose timing','Veckodag i månaden':'Weekday in the month','Datum i månaden':'Date in the month','Vilken vecka i månaden?':'Which week of the month?','Veckodag':'Weekday','Första':'First','Andra':'Second','Tredje':'Third','Fjärde':'Fourth','Sista':'Last','Sista dagen':'Last day','Nästa tillfälle':'Next occurrence','Datum som saknas i en kortare månad blir månadens sista dag.':'Dates missing in shorter months become the last day of the month.'});
+for(const [sv,en] of [['söndagen','Sunday'],['måndagen','Monday'],['tisdagen','Tuesday'],['onsdagen','Wednesday'],['torsdagen','Thursday'],['fredagen','Friday'],['lördagen','Saturday']])for(const [ord,eng] of [['Första','First'],['Andra','Second'],['Tredje','Third'],['Fjärde','Fourth'],['Sista','Last']])labels420[ord+' '+sv]=eng+' '+en;
 const translatedText420=new WeakMap(),translatedAttr420=new WeakMap();
 function uiText420(original){
  const leading=original.match(/^\s*/)[0],trailing=original.match(/\s*$/)[0];let t=original.trim();if(!t)return original;
@@ -15880,7 +16013,7 @@ function uiText420(original){
  const rules=[
  [/^Vecka (\d+)$/,'Week $1'],[/^V\. ?(\d+)$/,'W. $1'],[/^V(\d+)$/,'W$1'],[/^Om (\d+) dagar?$/,'In $1 days'],[/^(\d+) år$/,'$1 years'],[/^(\d+) dagar$/,'$1 days'],[/^(\d+) tillfällen$/,'$1 occurrences'],[/^1 tillfälle$/,'1 occurrence'],[/^([\d.,\s]+) steg$/,'$1 steps'],[/^av ([\d.,\s]+) steg$/,'of $1 steps'],[/^([\d.,\s]+) av ([\d.,\s]+) tillfällen$/,'$1 of $2 occurrences'],[/^([\d.,\s]+) av ([\d.,\s]+) registrerade dagar nådde målet$/,'$1 of $2 logged days met the goal'],[/^([+-]?\d+) procentenheter$/,'$1 percentage points'],[/^(\d+) genomförda$/,'$1 completed'],[/^(\d+) kvar av mål$/,'$1 remaining'],[/^Nästa tillfälle (\d+)$/,'Next occurrence $1'],[/^Välj (\d+)–(\d+) tillfällen$/,'Choose $1–$2 occurrences'],[/^Var (\d+):e år$/,'Every $1 years'],[/^Visa statistik för (.+)$/,'View statistics for $1'],[/^Lägg till uppgift för (.+)$/,'Add task for $1'],[/^Bocka av (.+)$/,'Complete $1'],[/^Registrera (.+)$/,'Log $1'],[/^Ändra måendet: (.+)$/,'Edit mood: $1']
  ];
- for(const [re,sub] of rules)if(re.test(t))return leading+t.replace(re,sub)+trailing;
+ for(const [re,sub] of [...rules,[/^Tillfälle (\d+) av (\d+)$/,'Occurrence $1 of $2'],[/^Månad (\d+)$/,'Month $1'],[/^Den (\d+):e$/,'Day $1']])if(re.test(t))return leading+t.replace(re,sub)+trailing;
  const dateWords={måndag:'Monday',tisdag:'Tuesday',onsdag:'Wednesday',torsdag:'Thursday',fredag:'Friday',lördag:'Saturday',söndag:'Sunday',mån:'Mon',tis:'Tue',ons:'Wed',tors:'Thu',tor:'Thu',fre:'Fri',lör:'Sat',sön:'Sun',januari:'January',februari:'February',mars:'March',april:'April',maj:'May',juni:'June',juli:'July',augusti:'August',september:'September',oktober:'October',november:'November',december:'December',jan:'Jan',feb:'Feb',mar:'Mar',apr:'Apr',jun:'Jun',jul:'Jul',aug:'Aug',sep:'Sep',okt:'Oct',nov:'Nov',dec:'Dec'};
  if(/^([A-Za-zÅÄÖåäö]+\.?)( \d+)?$/.test(t)&&dateWords[t.toLowerCase().replace(/\.$/,'')])return leading+dateWords[t.toLowerCase().replace(/\.$/,'')]+trailing;
  if(/\d/.test(t)&&/(måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag|januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december|jan\.?|feb\.?|okt\.?|dec\.?)/i.test(t)){
